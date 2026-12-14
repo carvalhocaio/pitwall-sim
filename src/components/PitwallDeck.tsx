@@ -60,7 +60,7 @@ function DriverStrategyCard({
   return (
     <div
       onClick={onSelect}
-      className={`flex cursor-pointer flex-col gap-2 border p-2.5 transition-colors ${
+      className={`flex cursor-pointer flex-col gap-1.5 border p-2 transition-colors ${
         isSelected
           ? "border-(--accent-border) bg-(--bg)"
           : "border-(--border) bg-(--surface) hover:border-(--accent-border)/60"
@@ -177,7 +177,7 @@ function DriverStrategyCard({
                 e.stopPropagation();
                 onSetPaceMode(m);
               }}
-              className={`py-1 font-semibold transition-colors ${
+              className={`py-0.5 font-semibold transition-colors ${
                 active
                   ? "bg-(--bg) text-(--accent) border border-(--accent-border)"
                   : "text-(--dim) hover:text-(--text) border border-transparent"
@@ -200,7 +200,7 @@ function DriverStrategyCard({
                 e.stopPropagation();
                 onSetErsMode(m);
               }}
-              className={`py-1 font-semibold transition-colors ${
+              className={`py-0.5 font-semibold transition-colors ${
                 active
                   ? "bg-(--bg) text-(--cyan) border border-(--cyan)/45"
                   : "text-(--dim) hover:text-(--text) border border-transparent"
@@ -214,7 +214,7 @@ function DriverStrategyCard({
 
       {/* Pre-Race Starting Tire Picker OR In-Race Pit Stop Controls */}
       {!raceStarted ? (
-        <div className="flex items-center justify-between gap-2 border border-(--emerald)/35 bg-(--emerald)/8 px-2 py-1.5">
+        <div className="flex items-center justify-between gap-2 border border-(--emerald)/35 bg-(--emerald)/8 px-2 py-1">
           <span className="font-mono text-[9px] font-semibold text-(--emerald)">
             {copy.startingTire}
           </span>
@@ -353,7 +353,7 @@ export function PitwallDeck({
     .sort((a, b) => (a.id === "player-1" ? -1 : b.id === "player-1" ? 1 : 0));
 
   return (
-    <div className="grid grid-cols-1 gap-2.5">
+    <div className="grid grid-cols-1 gap-2">
       {playerCars.map((car) => (
         <DriverStrategyCard
           key={car.id}

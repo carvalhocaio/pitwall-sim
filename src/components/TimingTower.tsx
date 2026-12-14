@@ -17,14 +17,14 @@ export function TimingTower({
 }: TimingTowerProps) {
   return (
     <aside className="flex h-full flex-col overflow-hidden border border-(--border) bg-(--surface-elevated) backdrop-blur-md">
-      <div className="flex items-center justify-between border-b border-(--border) px-3 py-2 font-mono">
+      <div className="flex items-center justify-between border-b border-(--border) px-3 py-1.5 font-mono">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.liveTiming}
         </span>
         <span className="text-[10px] text-(--dim)">{copy.focusCarHint}</span>
       </div>
 
-      <div className="grid grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 border-b border-(--border) bg-(--surface) px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase text-(--dim)">
+      <div className="grid grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 border-b border-(--border) bg-(--surface) px-2.5 py-1 font-mono text-[9px] font-semibold uppercase text-(--dim)">
         <span>{copy.pos}</span>
         <span className="text-center">Δ</span>
         <span>{copy.driver}</span>
@@ -52,7 +52,7 @@ export function TimingTower({
               key={car.id}
               type="button"
               onClick={() => onFocusCar(car.id)}
-              className={`grid w-full grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 px-2.5 py-[3px] text-left font-mono text-[10px] transition-colors ${
+              className={`grid w-full grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 px-2.5 py-[2px] text-left font-mono text-[10px] transition-colors ${
                 car.isPlayer
                   ? "bg-(--accent-soft) hover:bg-(--accent-soft)"
                   : isFocused

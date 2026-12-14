@@ -498,7 +498,7 @@ export function TrackCanvas({
     race.currentLap < race.drsEnabledFromLap;
 
   return (
-    <div className="relative flex h-full min-h-[400px] flex-1 flex-col overflow-hidden border border-(--border) bg-(--bg)">
+    <div className="relative flex h-full min-h-[360px] flex-1 flex-col overflow-hidden border border-(--border) bg-(--bg) xl:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--surface-elevated) px-3 py-2 font-mono">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 bg-(--emerald)" />

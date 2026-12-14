@@ -54,13 +54,13 @@ export function PitTelemetryStrip({ race, lang, copy }: PitTelemetryStripProps) 
   const leader = race.cars[0];
 
   return (
-    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div className="grid shrink-0 grid-cols-2 gap-2 lg:grid-cols-4">
       {/* 1. Lap & Race Progress */}
-      <SpotlightCard className="px-3.5 py-2.5">
+      <SpotlightCard className="px-3 py-1.5">
         <div className="font-mono text-[10px] uppercase tracking-wider text-(--dim)">
           {copy.lap} · {circuit.name}
         </div>
-        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold text-(--text)">
+        <div className="mt-0.5 flex items-baseline gap-2.5 font-display text-lg font-bold text-(--text)">
           <span className="tabular">
             {String(race.currentLap).padStart(2, "0")}/{circuit.totalLaps}
           </span>
@@ -71,12 +71,12 @@ export function PitTelemetryStrip({ race, lang, copy }: PitTelemetryStripProps) 
       </SpotlightCard>
 
       {/* 2. Race Control / Flag Status */}
-      <SpotlightCard className="px-3.5 py-2.5">
+      <SpotlightCard className="px-3 py-1.5">
         <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
           <Flag className="h-3 w-3" />
           <span>{lang === "pt" ? "CONTROLE DE PROVA" : "RACE CONTROL"}</span>
         </div>
-        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold">
+        <div className="mt-0.5 flex items-baseline gap-2.5 font-display text-lg font-bold">
           <span className={flagTone}>{flagText}</span>
           <span className="font-mono text-xs font-normal text-(--dim)">
             SC {race.scUsedCount}×
@@ -85,12 +85,12 @@ export function PitTelemetryStrip({ race, lang, copy }: PitTelemetryStripProps) 
       </SpotlightCard>
 
       {/* 3. Weather & Track Wetness */}
-      <SpotlightCard className="px-3.5 py-2.5">
+      <SpotlightCard className="px-3 py-1.5">
         <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
           <WeatherIcon className="h-3 w-3 text-(--cyan)" />
           <span>{copy.trackWetness}</span>
         </div>
-        <div className="mt-1 flex items-baseline gap-2 font-display text-xl font-bold text-(--cyan)">
+        <div className="mt-0.5 flex items-baseline gap-2 font-display text-lg font-bold text-(--cyan)">
           <span>{copy.weatherLabel[race.weather.condition]}</span>
           <span className="font-mono text-xs font-normal text-(--dim)">
             <NumberTicker value={race.weather.trackWetness * 100} decimals={0} suffix="%" /> ·{" "}
@@ -103,12 +103,12 @@ export function PitTelemetryStrip({ race, lang, copy }: PitTelemetryStripProps) 
       </SpotlightCard>
 
       {/* 4. Fastest Lap Live Telemetry */}
-      <SpotlightCard className="px-3.5 py-2.5">
+      <SpotlightCard className="px-3 py-1.5">
         <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
           <Zap className="h-3 w-3 text-(--violet)" />
           <span>{copy.fastestLapBadge}</span>
         </div>
-        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold text-(--violet)">
+        <div className="mt-0.5 flex items-baseline gap-2.5 font-display text-lg font-bold text-(--violet)">
           <span className="tabular">
             {fastestCar && race.fastestLapSec !== null
               ? formatLapTime(race.fastestLapSec)

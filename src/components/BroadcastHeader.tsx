@@ -58,7 +58,7 @@ export function BroadcastHeader({
   copy,
 }: BroadcastHeaderProps) {
   return (
-    <header className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-b border-(--border) bg-(--header-bg) px-3 py-2 backdrop-blur-md">
+    <header className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--header-bg) px-3 py-1.5 backdrop-blur-md">
       {/* Brand + Circuit Selector */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2.5 pr-1">

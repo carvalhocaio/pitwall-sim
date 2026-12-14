@@ -15,8 +15,8 @@ export function PirelliStrategyCard({ race, copy }: PirelliStrategyCardProps) {
   const rec = getPirelliSuggestions(circuit, race);
 
   return (
-    <div className="overflow-hidden border border-(--border) bg-(--bg)">
-      <div className="flex items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 font-mono">
+    <div className="shrink-0 overflow-hidden border border-(--border) bg-(--bg)">
+      <div className="flex items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-1.5 font-mono">
         <div className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 bg-(--accent)" />
           <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
@@ -35,7 +35,7 @@ export function PirelliStrategyCard({ race, copy }: PirelliStrategyCardProps) {
         ) : null}
       </div>
 
-      <div className="space-y-2.5 p-3">
+      <div className="space-y-2 p-2.5">
         {rec.options.map((opt) => {
           const label = opt.stops === 1 ? copy.oneStopLabel : copy.twoStopLabel;
           const windowText = opt.pitWindows

@@ -12,11 +12,11 @@ interface GapChartProps {
 export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
   const history = race.gapHistory;
   const width = 480;
-  const height = 148;
+  const height = 118;
   const padL = 32;
   const padR = 12;
-  const padT = 14;
-  const padB = 22;
+  const padT = 12;
+  const padB = 18;
 
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -52,8 +52,8 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
     padT + (Math.min(maxGap, Math.max(0, gap)) / maxGap) * plotH;
 
   return (
-    <div className="flex flex-col border border-(--border) bg-(--bg)">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 font-mono">
+    <div className="flex shrink-0 flex-col border border-(--border) bg-(--bg)">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-1.5 font-mono">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.gapChartTitle}
         </span>
@@ -61,7 +61,7 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
       </div>
 
       <div className="p-2">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-[144px] w-full">
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-[112px] w-full">
           {[0, 0.5, 1].map((frac) => {
             const val = Math.round(maxGap * frac);
             const y = padT + frac * plotH;

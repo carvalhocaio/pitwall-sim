@@ -11,14 +11,14 @@ interface RadioFeedProps {
 
 export function RadioFeed({ messages, lang, copy }: RadioFeedProps) {
   return (
-    <div className="border border-(--border) bg-(--bg)">
-      <div className="flex items-center gap-2 border-b border-(--border) bg-(--surface) px-3 py-1.5 font-mono">
+    <div className="flex min-h-0 flex-1 flex-col border border-(--border) bg-(--bg)">
+      <div className="flex shrink-0 items-center gap-2 border-b border-(--border) bg-(--surface) px-3 py-1.5 font-mono">
         <Radio className="h-3.5 w-3.5 text-(--accent)" />
         <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.radioTitle}
         </span>
       </div>
-      <div className="max-h-28 divide-y divide-(--border) overflow-y-auto px-3 py-1 font-mono text-[10px]">
+      <div className="min-h-[72px] flex-1 divide-y divide-(--border) overflow-y-auto px-3 py-1 font-mono text-[10px] xl:max-h-none max-h-28">
         {messages.slice(0, 12).map((msg) => {
           const tone =
             msg.severity === "critical"

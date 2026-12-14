@@ -352,7 +352,7 @@ export function App() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-(--bg) text-(--text)">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-(--bg) text-(--text) xl:h-dvh xl:overflow-hidden">
       <div className="noise-overlay" aria-hidden="true" />
 
       <BroadcastHeader
@@ -377,14 +377,14 @@ export function App() {
       />
 
       {/* Full-width spatial cockpit — all panels visible simultaneously */}
-      <main className="relative z-10 flex w-full flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
-        <div className="relative flex flex-1 flex-col gap-2.5 xl:flex-row">
+      <main className="relative z-10 flex min-h-0 w-full flex-1 flex-col gap-2 p-2 sm:p-2.5 xl:overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-2 xl:flex-row xl:overflow-hidden">
           {/* Left Column: Dual Driver Deck + Pirelli Strategy + Radio Feed */}
           <motion.aside
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="flex w-full shrink-0 flex-col gap-2.5 border border-(--border) bg-(--surface-elevated) p-2.5 backdrop-blur-md xl:w-[392px]"
+            className="flex w-full shrink-0 flex-col gap-2 border border-(--border) bg-(--surface-elevated) p-2 backdrop-blur-md xl:min-h-0 xl:w-[392px] xl:overflow-y-auto"
           >
             <PitwallDeck
               race={race}
@@ -427,7 +427,7 @@ export function App() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-1 flex-col"
+            className="flex min-h-0 flex-1 flex-col"
           >
             <TrackCanvas
               race={race}
@@ -449,9 +449,9 @@ export function App() {
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="flex w-full shrink-0 flex-col gap-2.5 xl:w-[388px]"
+            className="flex w-full shrink-0 flex-col gap-2 xl:min-h-0 xl:w-[388px]"
           >
-            <div className="min-h-[380px] flex-1">
+            <div className="min-h-[320px] flex-1 xl:min-h-0">
               <TimingTower
                 race={race}
                 focusedCarId={focusedCarId}

@@ -1,9 +1,11 @@
 import { Trophy } from "lucide-react";
 
-import { CIRCUITS } from "../engine/circuits";
-import { COMPOUND_SPECS, formatLapTime } from "../engine/physics";
-import type { RaceState } from "../engine/types";
-import type { Copy } from "../i18n/translations";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CIRCUITS } from "@/engine/circuits";
+import { COMPOUND_SPECS, formatLapTime } from "@/engine/physics";
+import type { RaceState } from "@/engine/types";
+import type { Copy } from "@/i18n/translations";
 
 interface PostRaceModalProps {
   race: RaceState;
@@ -36,65 +38,63 @@ export function PostRaceModal({
   const grade = computeStrategyGrade(race);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-[#2B3544] bg-[#10151D] p-6 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#1E2633] pb-4">
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <div className="flex items-center justify-between border-b border-dashed border-(--border) pb-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
-              <Trophy className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center border border-(--accent-border) bg-(--accent-soft) text-(--accent)">
+              <Trophy className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-mono text-sm font-bold tracking-wider text-slate-100">
+              <DialogTitle>
                 {copy.postRaceTitle} · {circuit.name.toUpperCase()}
-              </h2>
-              <p className="font-mono text-xs text-slate-400">
+              </DialogTitle>
+              <p className="font-mono text-[11px] text-(--dim)">
                 {circuit.totalLaps} {copy.lapsPlural}
               </p>
             </div>
           </div>
 
-          <div className="text-right">
-            <span className="block font-mono text-[10px] text-slate-400">
+          <div className="pr-7 text-right">
+            <span className="block font-mono text-[9px] uppercase text-(--dim)">
               {copy.strategyGrade}
             </span>
-            <span className="font-mono text-2xl font-black text-amber-300">
+            <span className="font-display text-2xl font-black text-(--accent)">
               {grade}
             </span>
           </div>
         </div>
 
-        {/* Podium */}
         <div className="mt-4 grid grid-cols-3 gap-2.5">
           {podium.map((car) => (
             <div
               key={car.id}
-              className={`rounded-xl border p-3 ${
+              className={`border p-3 ${
                 car.isPlayer
-                  ? "border-amber-500/50 bg-amber-500/10"
-                  : "border-[#222B37] bg-[#0A0D12]"
+                  ? "border-(--accent-border) bg-(--accent-soft)"
+                  : "border-(--border) bg-(--surface)"
               }`}
             >
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="font-bold text-amber-300">P{car.position}</span>
-                <span className="text-slate-400">
+                <span className="font-bold text-(--accent)">P{car.position}</span>
+                <span className="text-(--dim)">
                   {car.position === 1 ? copy.leader : `+${car.gapToLeaderSec.toFixed(1)}s`}
                 </span>
               </div>
               <div className="mt-1 flex items-center gap-2">
                 <span
-                  className="inline-block h-3.5 w-1 rounded-full"
+                  className="inline-block h-3.5 w-1"
                   style={{ backgroundColor: car.color }}
                 />
-                <span className="font-bold text-slate-100">{car.code}</span>
-                <span className="truncate text-xs text-slate-400">{car.team}</span>
+                <span className="font-bold text-(--text)">{car.code}</span>
+                <span className="truncate text-xs text-(--dim)">{car.team}</span>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Player Drivers Stint Breakdown */}
-        <div className="mt-5 space-y-3">
-          <h3 className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+        <div className="mt-4 space-y-2.5">
+          <h3 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-(--dim)">
             {copy.stintTimeline}
           </h3>
           {players.map((car) => {
@@ -102,37 +102,33 @@ export function PostRaceModal({
             return (
               <div
                 key={car.id}
-                className="rounded-xl border border-[#222B37] bg-[#0A0D12] p-3"
+                className="border border-(--border) bg-(--surface) p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-amber-300">P{car.position}</span>
-                    <span className="font-bold text-slate-100">{car.name}</span>
+                    <span className="font-bold text-(--accent)">P{car.position}</span>
+                    <span className="font-bold text-(--text)">{car.name}</span>
                     {race.fastestLapCarId === car.id && (
-                      <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                      <span className="border border-(--violet)/40 bg-(--violet)/15 px-1.5 py-0.5 text-[10px] font-bold text-(--violet)">
                         ⚡ {copy.fastestLapBadge}
                       </span>
                     )}
-                    <span
-                      className={
-                        delta >= 0 ? "text-emerald-400" : "text-rose-400"
-                      }
-                    >
+                    <span className={delta >= 0 ? "text-(--emerald)" : "text-(--rose)"}>
                       ({delta >= 0 ? `+${delta}` : delta})
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-slate-400">
+                  <div className="flex items-center gap-3 text-(--dim)">
                     <span>
-                      {copy.pitStops}: <strong className="text-slate-200">{car.pitCount}</strong>
+                      {copy.pitStops}: <strong className="text-(--text)">{car.pitCount}</strong>
                     </span>
                     <span>
                       {copy.bestLap}:{" "}
-                      <strong className="text-slate-200">{formatLapTime(car.bestLapSec)}</strong>
+                      <strong className="text-(--text)">{formatLapTime(car.bestLapSec)}</strong>
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-[#19202B]">
+                <div className="mt-2 flex h-3 w-full overflow-hidden bg-(--bg)">
                   {car.stints.map((stint, idx) => {
                     const end = stint.endLap ?? circuit.totalLaps;
                     const len = Math.max(1, end - stint.startLap + 1);
@@ -142,7 +138,7 @@ export function PostRaceModal({
                       <div
                         key={idx}
                         title={`${c.label}: L${stint.startLap}-L${end}`}
-                        className="flex items-center justify-center border-r border-[#0A0D12] font-mono text-[9px] font-bold text-slate-950"
+                        className="flex items-center justify-center border-r border-(--bg) font-mono text-[9px] font-bold text-slate-950"
                         style={{
                           width: `${pct}%`,
                           backgroundColor: c.color,
@@ -158,23 +154,15 @@ export function PostRaceModal({
           })}
         </div>
 
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-[#283241] px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white"
-          >
+        <div className="mt-5 flex justify-end gap-2 border-t border-dashed border-(--border) pt-3">
+          <Button type="button" variant="outline" onClick={onClose}>
             {copy.close}
-          </button>
-          <button
-            type="button"
-            onClick={onRaceAgain}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
-          >
+          </Button>
+          <Button type="button" variant="accent" onClick={onRaceAgain}>
             {copy.raceAgain}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

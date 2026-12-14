@@ -1,7 +1,7 @@
-import { CIRCUITS } from "../engine/circuits";
-import { COMPOUND_SPECS } from "../engine/physics";
-import type { RaceState } from "../engine/types";
-import type { Copy } from "../i18n/translations";
+import { CIRCUITS } from "@/engine/circuits";
+import { COMPOUND_SPECS } from "@/engine/physics";
+import type { RaceState } from "@/engine/types";
+import type { Copy } from "@/i18n/translations";
 
 interface GapChartProps {
   race: RaceState;
@@ -11,10 +11,10 @@ interface GapChartProps {
 
 export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
   const history = race.gapHistory;
-  const width = 560;
+  const width = 480;
   const height = 148;
-  const padL = 34;
-  const padR = 14;
+  const padL = 32;
+  const padR = 12;
   const padT = 14;
   const padB = 22;
 
@@ -52,19 +52,16 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
     padT + (Math.min(maxGap, Math.max(0, gap)) / maxGap) * plotH;
 
   return (
-    <div className="flex flex-col rounded-xl border border-[#232B36] bg-[#0E1218]/90">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2530] px-3.5 py-2">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-300">
+    <div className="flex flex-col border border-(--border) bg-(--bg)">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 font-mono">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.gapChartTitle}
         </span>
-        <span className="font-mono text-[10px] text-slate-500">
-          {copy.gapChartHint}
-        </span>
+        <span className="text-[9px] text-(--dim)">{copy.gapChartHint}</span>
       </div>
 
       <div className="p-2">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-[148px] w-full">
-          {/* Horizontal grid lines */}
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-[144px] w-full">
           {[0, 0.5, 1].map((frac) => {
             const val = Math.round(maxGap * frac);
             const y = padT + frac * plotH;
@@ -75,14 +72,14 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
                   y1={y}
                   x2={width - padR}
                   y2={y}
-                  stroke="#1E2530"
+                  stroke="var(--border)"
                   strokeDasharray={frac === 0 ? undefined : "3 3"}
                 />
                 <text
                   x={padL - 5}
                   y={y + 3}
                   textAnchor="end"
-                  fill="#64748B"
+                  fill="var(--dim)"
                   fontSize="9"
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -92,10 +89,12 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
             );
           })}
 
-          {/* Lines for tracked cars */}
           {trackedCars.map((car) => {
             const pts = history
-              .map((s) => `${xForLap(s.lap).toFixed(1)},${yForGap(s.gapsByCarId[car.id] ?? 0).toFixed(1)}`)
+              .map(
+                (s) =>
+                  `${xForLap(s.lap).toFixed(1)},${yForGap(s.gapsByCarId[car.id] ?? 0).toFixed(1)}`,
+              )
               .join(" ");
             const isHighlighted = car.isPlayer || car.id === focusedCarId;
             const isPlayerTwo = car.id === "player-2";
@@ -104,7 +103,7 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
                 <polyline
                   fill="none"
                   stroke={car.color}
-                  strokeWidth={isHighlighted ? 2.3 : 1.2}
+                  strokeWidth={isHighlighted ? 2.2 : 1.2}
                   strokeOpacity={isHighlighted ? 0.95 : 0.45}
                   strokeDasharray={isPlayerTwo ? "5 3" : undefined}
                   points={pts}
@@ -117,9 +116,9 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
                       key={`${car.id}-${s.lap}`}
                       cx={xForLap(s.lap)}
                       cy={yForGap(s.gapsByCarId[car.id] ?? 0)}
-                      r={3.5}
+                      r={3.2}
                       fill={COMPOUND_SPECS[pitCompound].color}
-                      stroke="#090B0E"
+                      stroke="var(--bg)"
                       strokeWidth={1.2}
                     />
                   );
@@ -128,11 +127,10 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
             );
           })}
 
-          {/* Lap axis labels */}
           <text
             x={padL}
             y={height - 5}
-            fill="#64748B"
+            fill="var(--dim)"
             fontSize="9"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -142,7 +140,7 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
             x={width - padR}
             y={height - 5}
             textAnchor="end"
-            fill="#64748B"
+            fill="var(--dim)"
             fontSize="9"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -150,9 +148,9 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
           </text>
         </svg>
 
-        <div className="flex flex-wrap items-center gap-3 px-2 pt-0.5 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-dashed border-(--border) px-1 pt-1.5 font-mono text-[10px]">
           {trackedCars.map((car) => (
-            <span key={car.id} className="flex items-center gap-1.5 text-slate-300">
+            <span key={car.id} className="flex items-center gap-1.5 text-(--dim)">
               {car.id === "player-2" ? (
                 <span
                   className="inline-block h-0 w-3 border-t-2 border-dashed"
@@ -164,7 +162,7 @@ export function GapChart({ race, focusedCarId, copy }: GapChartProps) {
                   style={{ backgroundColor: car.color }}
                 />
               )}
-              <span className={car.isPlayer ? "font-bold text-white" : "text-slate-400"}>
+              <span className={car.isPlayer ? "font-bold text-(--text)" : "text-(--dim)"}>
                 {car.code}
               </span>
             </span>

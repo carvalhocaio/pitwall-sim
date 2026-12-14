@@ -1,6 +1,6 @@
-import { COMPOUND_SPECS, formatLapTime } from "../engine/physics";
-import type { RaceState } from "../engine/types";
-import type { Copy } from "../i18n/translations";
+import { COMPOUND_SPECS, formatLapTime } from "@/engine/physics";
+import type { RaceState } from "@/engine/types";
+import type { Copy } from "@/i18n/translations";
 
 interface TimingTowerProps {
   race: RaceState;
@@ -16,17 +16,15 @@ export function TimingTower({
   copy,
 }: TimingTowerProps) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#232B36] bg-[#0E1218]/90">
-      <div className="flex items-center justify-between border-b border-[#1E2530] px-3.5 py-2">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-200">
+    <aside className="flex h-full flex-col overflow-hidden border border-(--border) bg-(--surface-elevated) backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-(--border) px-3 py-2 font-mono">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.liveTiming}
         </span>
-        <span className="font-mono text-[10px] text-slate-500">
-          {copy.focusCarHint}
-        </span>
+        <span className="text-[10px] text-(--dim)">{copy.focusCarHint}</span>
       </div>
 
-      <div className="grid grid-cols-[26px_26px_minmax(74px,1fr)_76px_44px_54px_60px] items-center gap-1 border-b border-[#1A212B] bg-[#0B0E13] px-3 py-1.5 font-mono text-[10px] font-semibold text-slate-500">
+      <div className="grid grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 border-b border-(--border) bg-(--surface) px-2.5 py-1.5 font-mono text-[9px] font-semibold uppercase text-(--dim)">
         <span>{copy.pos}</span>
         <span className="text-center">Δ</span>
         <span>{copy.driver}</span>
@@ -36,7 +34,7 @@ export function TimingTower({
         <span className="text-right">{copy.lastLap}</span>
       </div>
 
-      <div className="flex-1 divide-y divide-[#171D26] overflow-y-auto">
+      <div className="flex-1 divide-y divide-(--border) overflow-y-auto">
         {race.cars.map((car) => {
           const comp = COMPOUND_SPECS[car.compound];
           const usedStints = car.stints.slice(0, -1);
@@ -54,79 +52,74 @@ export function TimingTower({
               key={car.id}
               type="button"
               onClick={() => onFocusCar(car.id)}
-              className={`grid w-full grid-cols-[26px_26px_minmax(74px,1fr)_76px_44px_54px_60px] items-center gap-1 px-3 py-[2.5px] text-left font-mono text-[11px] transition ${
+              className={`grid w-full grid-cols-[24px_22px_minmax(64px,1fr)_52px_38px_48px_60px] items-center gap-1 px-2.5 py-[3px] text-left font-mono text-[10px] transition-colors ${
                 car.isPlayer
-                  ? "bg-amber-500/10 hover:bg-amber-500/15"
+                  ? "bg-(--accent-soft) hover:bg-(--accent-soft)"
                   : isFocused
-                    ? "bg-slate-700/35"
-                    : "hover:bg-[#141A23]"
+                    ? "bg-(--surface-interactive)"
+                    : "hover:bg-(--surface)"
               }`}
             >
-              {/* Pos */}
               <span
-                className={`tabular-nums font-bold ${
+                className={`tabular font-bold ${
                   car.position === 1
-                    ? "text-amber-300"
+                    ? "text-(--accent)"
                     : car.position <= 3
-                      ? "text-slate-100"
-                      : "text-slate-400"
+                      ? "text-(--text)"
+                      : "text-(--dim)"
                 }`}
               >
                 {String(car.position).padStart(2, "0")}
               </span>
 
-              {/* Grid Delta */}
-              <span className="text-center text-[10px] tabular-nums">
+              <span className="tabular text-center text-[9px]">
                 {delta > 0 ? (
-                  <span className="text-emerald-400">▲{delta}</span>
+                  <span className="text-(--emerald)">▲{delta}</span>
                 ) : delta < 0 ? (
-                  <span className="text-rose-400">▼{Math.abs(delta)}</span>
+                  <span className="text-(--rose)">▼{Math.abs(delta)}</span>
                 ) : (
-                  <span className="text-slate-600">—</span>
+                  <span className="text-(--dim)">—</span>
                 )}
               </span>
 
-              {/* Driver + Color Bar */}
               <div className="flex min-w-0 items-center gap-1.5">
                 <span
-                  className="inline-block h-3.5 w-1 shrink-0 rounded-full"
+                  className="inline-block h-3 w-1 shrink-0"
                   style={{ backgroundColor: car.color }}
                 />
                 <span
                   className={`font-bold tracking-wide ${
-                    car.isPlayer ? "text-amber-200" : "text-slate-200"
+                    car.isPlayer ? "text-(--accent)" : "text-(--text)"
                   }`}
                 >
                   {car.code}
                 </span>
                 {car.inPit && (
-                  <span className="rounded bg-amber-500/20 px-1 py-0.2 text-[9px] font-bold text-amber-300">
+                  <span className="border border-(--accent-border) bg-(--accent-soft) px-1 text-[8px] font-bold text-(--accent)">
                     {copy.inPit}
                   </span>
                 )}
                 {!car.inPit && car.drsActive && (
-                  <span className="rounded bg-emerald-500/20 px-1 py-0.2 text-[9px] font-bold text-emerald-300">
+                  <span className="border border-(--emerald)/40 bg-(--emerald)/15 px-1 text-[8px] font-bold text-(--emerald)">
                     DRS
                   </span>
                 )}
               </div>
 
-              {/* Prior Used Stints */}
               <div className="flex items-center justify-center gap-0.5 overflow-hidden">
                 {usedStints.length === 0 ? (
-                  <span className="text-[10px] text-slate-600">—</span>
+                  <span className="text-[9px] text-(--dim)">—</span>
                 ) : (
-                  usedStints.slice(-4).map((stint, idx) => {
+                  usedStints.slice(-3).map((stint, idx) => {
                     const sSpec = COMPOUND_SPECS[stint.compound];
                     return (
                       <span
                         key={idx}
                         title={`${sSpec.label}: L${stint.startLap}–L${stint.endLap ?? race.currentLap}`}
-                        className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border text-[8px] font-bold opacity-80"
+                        className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border text-[8px] font-bold opacity-85"
                         style={{
                           borderColor: sSpec.color,
                           color: sSpec.color,
-                          backgroundColor: `${sSpec.color}14`,
                         }}
                       >
                         {sSpec.shortLabel}
@@ -136,38 +129,34 @@ export function TimingTower({
                 )}
               </div>
 
-              {/* Active Tire Badge + Age */}
               <div className="flex items-center justify-center gap-1">
                 <span
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[9px] font-bold"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[8px] font-bold"
                   style={{
                     borderColor: comp.color,
                     color: comp.color,
-                    backgroundColor: `${comp.color}18`,
                   }}
                 >
                   {comp.shortLabel}
                 </span>
-                <span className="text-[10px] tabular-nums text-slate-400">
+                <span className="tabular text-[9px] text-(--dim)">
                   {car.tireAgeLaps}
                 </span>
               </div>
 
-              {/* Gap */}
-              <span className="text-right text-[11px] tabular-nums text-slate-300">
+              <span className="tabular text-right text-(--text)">
                 {car.position === 1
                   ? copy.leader
                   : `+${car.gapToLeaderSec.toFixed(1)}`}
               </span>
 
-              {/* Last Lap */}
               <span
-                className={`text-right text-[10px] tabular-nums ${
+                className={`tabular text-right text-[9px] ${
                   isFastest
-                    ? "font-semibold text-purple-400"
+                    ? "font-semibold text-(--violet)"
                     : isPersonalBest
-                      ? "text-emerald-400"
-                      : "text-slate-400"
+                      ? "text-(--emerald)"
+                      : "text-(--dim)"
                 }`}
               >
                 {formatLapTime(car.lastLapSec)}
@@ -176,6 +165,6 @@ export function TimingTower({
           );
         })}
       </div>
-    </div>
+    </aside>
   );
 }

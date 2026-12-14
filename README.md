@@ -4,19 +4,20 @@
 
 # Pitwall Sim
 
-**Formula 1 Race Strategy & Live 2D Telemetry Simulator**
+**3D Formula 1 Race Strategy & Telemetry Pitwall (Three.js + Sumi/Washi Design)**
 
 [![CI & Deploy](https://github.com/carvalhocaio/pitwall-sim/actions/workflows/deploy.yml/badge.svg)](https://github.com/carvalhocaio/pitwall-sim/actions/workflows/deploy.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.177-08080A?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F97316.svg)](LICENSE)
 
 [**Play Live on GitHub Pages**](https://carvalhocaio.github.io/pitwall-sim/) · [Features](#features) · [Circuits & Strategy](#circuits--strategy) · [Architecture](#architecture) · [Local Setup](#local-development)
 
 </div>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Pitwall Sim live gameplay demo showing starting lights, 2D GPS track map, timing tower, Pirelli strategy window, and undercut gap chart" width="100%" />
+  <img src="docs/pitwall.png" alt="Pitwall Sim 3D Three.js track telemetry desk in Sumi Dark theme showing Interlagos GPS circuit, DRS zones, 20-car timing tower, and spotlight telemetry cards" width="100%" />
 </p>
 
 ## Overview
@@ -25,7 +26,8 @@
 
 ## Features
 
-- **Real GPS Circuit Telemetry (60fps Canvas)**: Aspect-ratio-preserving 2D track renderer built from real GPS coordinates (`bacinger/f1-circuits`) with highlighted DRS zones, inward pit lanes, wet-surface rain streaks, and a live **Pit Exit Ghost** marker showing where your driver will rejoin before you commit to boxing.
+- **Real GPS 3D Circuit Telemetry (`Three.js` + `OrbitControls` + `Raycaster`)**: 3D track ribbon built from real GPS coordinates (`bacinger/f1-circuits`) with highlighted DRS zones, inward pit lanes, 3D rain particles, camera presets (`Iso`, `Top`, `Low`), clickable 20-car grid, and a live **Pit Exit Ghost** beacon.
+- **Sumi Dark & Washi Light Design System (`shadcn/ui` + `React Bits` + `Motion`)**: Japanese architectural minimalism with zero-radius hairline framing, `DecryptedText`, `SpotlightCard`, `NumberTicker`, tabbed Pitwall/Strategy/Radio rail, and instant theme switching.
 - **Pre-Race Grid & Starting Lights Sequence**: Pick starting compounds (`SOFT`, `MEDIUM`, `HARD`, `INTER`, `WET`) for both drivers on the grid, then trigger the authentic **5-red-lights** F1 starting gantry sequence (with optional synthesized WebAudio start tones).
 - **Pirelli Strategy & Pit Window Broadcast Card**: Live 1-stop and 2-stop stint recommendations tailored per circuit, highlighting when optimal pit windows open or when track wetness triggers an `INTER` / `WET` crossover.
 - **Physics & Race Craft Engine**: Deterministic `mulberry32`-seeded sub-tick simulation modeling fuel burn, non-linear tire wear cliffs, dirty air, DRS slipstreams, ERS harvest/overtake, VSC/Safety Car cheap pit stops, and double-stack penalties (`+3.5s`).
@@ -47,14 +49,14 @@
 
 ```mermaid
 flowchart LR
-    UI["React Cockpit<br/>(TrackCanvas, TimingTower, PitwallDeck, GapChart)"] --> Engine["Pure TS Engine<br/>(physics.ts, circuits.ts, trackData.ts)"]
+    UI["Sumi/Washi Pitwall UI<br/>(TrackStage3D, TimingTower, PitwallDeck, Pirelli & Gap, PitTelemetryStrip)"] --> Engine["Pure TS Engine<br/>(physics.ts, circuits.ts, trackData.ts)"]
     UI --> Storage["localStorage Preferences<br/>(preferences.ts)"]
     UI --> Audio["WebAudio Synth<br/>(pitRadioAudio.ts)"]
     UI --> I18n["Bilingual Copy<br/>(PT-BR / EN)"]
 ```
 
 - `src/engine/`: Framework-free deterministic race physics, circuit definitions, real GPS track polylines, and Vitest unit tests.
-- `src/components/`: Canvas 2D track renderer, SVG gap chart, timing tower, Pirelli strategy card, dual-driver deck, broadcast overlays, and modals.
+- `src/components/`: `Three.js` 3D track renderer (`TrackStage3D`), `shadcn/ui` tabbed Pitwall/Strategy/Radio rail, `React Bits` telemetry strip, timing tower, broadcast overlays, and Radix modals.
 - `src/storage/`: Schema-validated `localStorage` persistence.
 - `src/audio/`: Zero-asset synthesized WebAudio pit-radio and start-gantry cues.
 

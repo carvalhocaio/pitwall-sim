@@ -1,14 +1,14 @@
 import { AlertTriangle, BatteryCharging, Wrench } from "lucide-react";
 
-import { COMPOUND_SPECS, predictPitExit } from "../engine/physics";
+import { COMPOUND_SPECS, predictPitExit } from "@/engine/physics";
 import type {
   CarState,
   Compound,
   ErsMode,
   PaceMode,
   RaceState,
-} from "../engine/types";
-import type { Copy } from "../i18n/translations";
+} from "@/engine/types";
+import type { Copy } from "@/i18n/translations";
 
 interface PitwallDeckProps {
   race: RaceState;
@@ -59,31 +59,31 @@ function DriverStrategyCard({
   return (
     <div
       onClick={onSelect}
-      className={`flex cursor-pointer flex-col gap-2.5 rounded-xl border p-3 transition ${
+      className={`flex cursor-pointer flex-col gap-2 border p-2.5 transition-colors ${
         isSelected
-          ? "border-amber-500/60 bg-[#121720]"
-          : "border-[#232B36] bg-[#0E1218]/90 hover:border-[#334155]"
+          ? "border-(--accent-border) bg-(--bg)"
+          : "border-(--border) bg-(--surface) hover:border-(--accent-border)/60"
       }`}
     >
       {/* Driver Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className="inline-flex h-6 w-7 items-center justify-center rounded font-mono text-xs font-bold text-slate-950"
+            className="inline-flex h-5 w-6 items-center justify-center font-mono text-[10px] font-bold text-slate-950"
             style={{ backgroundColor: car.color }}
           >
             #{car.number}
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-bold text-slate-100">
+              <span className="truncate font-display text-xs font-bold text-(--text)">
                 {car.name}
               </span>
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[10px] text-(--dim)">
                 ({car.code})
               </span>
             </div>
-            <p className="font-mono text-[10px] text-slate-400">
+            <p className="font-mono text-[10px] text-(--dim)">
               P{car.position} ·{" "}
               {car.position === 1
                 ? copy.leader
@@ -94,16 +94,15 @@ function DriverStrategyCard({
 
         <div className="flex items-center gap-1.5">
           <span
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs font-bold"
+            className="inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold"
             style={{
               borderColor: spec.color,
               color: spec.color,
-              backgroundColor: `${spec.color}18`,
             }}
           >
             {spec.shortLabel}
           </span>
-          <span className="font-mono text-xs tabular-nums text-slate-300">
+          <span className="tabular font-mono text-[11px] text-(--dim)">
             {car.tireAgeLaps}
             {copy.lapsUnit}
           </span>
@@ -111,128 +110,105 @@ function DriverStrategyCard({
       </div>
 
       {/* Tire Life + ERS Bars */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
-            <span className="text-slate-400">{copy.tireHealth}</span>
+          <div className="mb-1 flex items-center justify-between font-mono text-[9px]">
+            <span className="text-(--dim)">{copy.tireHealth}</span>
             <span
-              className={`tabular-nums font-semibold ${
-                nearCliff ? "animate-pulse text-rose-400" : "text-slate-200"
+              className={`tabular font-semibold ${
+                nearCliff ? "animate-pulse text-(--rose)" : "text-(--text)"
               }`}
             >
               {Math.round(car.tireWearPct)}%
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[#1C232D]">
+          <div className="h-1.5 overflow-hidden bg-(--surface-interactive)">
             <div
               className={`h-full transition-all ${
                 nearCliff
-                  ? "bg-rose-500"
+                  ? "bg-(--rose)"
                   : car.tireWearPct > 55
-                    ? "bg-emerald-400"
-                    : "bg-amber-400"
+                    ? "bg-(--emerald)"
+                    : "bg-(--accent)"
               }`}
               style={{ width: `${Math.max(2, car.tireWearPct)}%` }}
             />
           </div>
-          {nearCliff && (
-            <p className="mt-0.5 font-mono text-[9px] font-semibold text-rose-400">
-              {copy.cliffWarning}
-            </p>
-          )}
         </div>
 
         <div>
-          <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
-            <span className="flex items-center gap-1 text-slate-400">
-              <BatteryCharging className="h-3 w-3 text-cyan-400" />
+          <div className="mb-1 flex items-center justify-between font-mono text-[9px]">
+            <span className="flex items-center gap-1 text-(--dim)">
+              <BatteryCharging className="h-2.5 w-2.5 text-(--cyan)" />
               {copy.ersDeploy}
             </span>
-            <span className="tabular-nums font-semibold text-cyan-300">
+            <span className="tabular font-semibold text-(--cyan)">
               {Math.round(car.ersPct)}%
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[#1C232D]">
+          <div className="h-1.5 overflow-hidden bg-(--surface-interactive)">
             <div
-              className="h-full bg-cyan-400 transition-all"
+              className="h-full bg-(--cyan) transition-all"
               style={{ width: `${Math.max(2, car.ersPct)}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Pace Mode Selector */}
-      <div>
-        <div className="mb-1 font-mono text-[10px] text-slate-400">
-          {copy.paceMode}
-        </div>
-        <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#1E2530] bg-[#090B0E] p-0.5 font-mono text-[10px]">
-          {PACES.map((m) => {
-            const active = car.paceMode === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSetPaceMode(m);
-                }}
-                className={`rounded py-1 font-semibold transition ${
-                  active
-                    ? m === "ATTACK"
-                      ? "bg-rose-500/25 text-rose-200"
-                      : m === "PUSH"
-                        ? "bg-amber-500/25 text-amber-200"
-                        : m === "CONSERVE"
-                          ? "bg-sky-500/20 text-sky-200"
-                          : "bg-[#1E2633] text-slate-100"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {copy.paceLabels[m]}
-              </button>
-            );
-          })}
-        </div>
+      {/* Pace & ERS Selectors */}
+      <div className="grid grid-cols-4 gap-0.5 border border-(--border) bg-(--surface) p-0.5 font-mono text-[9px]">
+        {PACES.map((m) => {
+          const active = car.paceMode === m;
+          return (
+            <button
+              key={m}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSetPaceMode(m);
+              }}
+              className={`py-1 font-semibold transition-colors ${
+                active
+                  ? "bg-(--bg) text-(--accent) border border-(--accent-border)"
+                  : "text-(--dim) hover:text-(--text) border border-transparent"
+              }`}
+            >
+              {copy.paceLabels[m]}
+            </button>
+          );
+        })}
       </div>
 
-      {/* ERS Mode Selector */}
-      <div>
-        <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#1E2530] bg-[#090B0E] p-0.5 font-mono text-[10px]">
-          {ERS_LIST.map((m) => {
-            const active = car.ersMode === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSetErsMode(m);
-                }}
-                className={`rounded py-1 font-semibold transition ${
-                  active
-                    ? m === "OVERTAKE"
-                      ? "bg-cyan-500/25 text-cyan-200"
-                      : m === "HARVEST"
-                        ? "bg-emerald-500/20 text-emerald-200"
-                        : "bg-[#1E2633] text-slate-100"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {copy.ersLabels[m]}
-              </button>
-            );
-          })}
-        </div>
+      <div className="grid grid-cols-3 gap-0.5 border border-(--border) bg-(--surface) p-0.5 font-mono text-[9px]">
+        {ERS_LIST.map((m) => {
+          const active = car.ersMode === m;
+          return (
+            <button
+              key={m}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSetErsMode(m);
+              }}
+              className={`py-1 font-semibold transition-colors ${
+                active
+                  ? "bg-(--bg) text-(--cyan) border border-(--cyan)/45"
+                  : "text-(--dim) hover:text-(--text) border border-transparent"
+              }`}
+            >
+              {copy.ersLabels[m]}
+            </button>
+          );
+        })}
       </div>
 
       {/* Pre-Race Starting Tire Picker OR In-Race Pit Stop Controls */}
       {!raceStarted ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-2">
-          <span className="font-mono text-[10px] font-semibold text-emerald-300">
+        <div className="flex items-center justify-between gap-2 border border-(--emerald)/35 bg-(--emerald)/8 px-2 py-1.5">
+          <span className="font-mono text-[9px] font-semibold text-(--emerald)">
             {copy.startingTire}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {COMPOUNDS.map((c) => {
               const cSpec = COMPOUND_SPECS[c];
               const active = car.compound === c;
@@ -245,13 +221,13 @@ function DriverStrategyCard({
                     onSetStartingCompound(c);
                   }}
                   title={cSpec.label}
-                  className={`h-7 w-7 rounded-full border font-mono text-[11px] font-bold transition ${
-                    active ? "scale-105 shadow-sm" : "opacity-55 hover:opacity-90"
+                  className={`h-6 w-6 rounded-full border font-mono text-[10px] font-bold transition ${
+                    active ? "scale-105" : "opacity-55 hover:opacity-90"
                   }`}
                   style={{
-                    borderColor: active ? cSpec.color : "#2B3544",
+                    borderColor: active ? cSpec.color : "var(--border)",
                     color: cSpec.color,
-                    backgroundColor: active ? `${cSpec.color}26` : "#0B0E13",
+                    backgroundColor: active ? `${cSpec.color}20` : "var(--bg)",
                   }}
                 >
                   {cSpec.shortLabel}
@@ -262,7 +238,7 @@ function DriverStrategyCard({
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
             <div className="flex items-center gap-1">
               {COMPOUNDS.map((c) => {
                 const cSpec = COMPOUND_SPECS[c];
@@ -277,13 +253,13 @@ function DriverStrategyCard({
                       onSetNextCompound(c);
                     }}
                     title={cSpec.label}
-                    className={`h-7 w-7 rounded-full border font-mono text-[11px] font-bold transition ${
-                      active ? "scale-105 shadow-sm" : "opacity-55 hover:opacity-90"
-                    }`}
+                    className={`h-6 w-6 rounded-full border font-mono text-[10px] font-bold transition ${
+                      active ? "scale-105" : "opacity-50 hover:opacity-85"
+                    } disabled:cursor-not-allowed disabled:opacity-30`}
                     style={{
-                      borderColor: active ? cSpec.color : "#2B3544",
+                      borderColor: active ? cSpec.color : "var(--border)",
                       color: cSpec.color,
-                      backgroundColor: active ? `${cSpec.color}26` : "#0B0E13",
+                      backgroundColor: active ? `${cSpec.color}20` : "var(--bg)",
                     }}
                   >
                     {cSpec.shortLabel}
@@ -299,15 +275,15 @@ function DriverStrategyCard({
                 e.stopPropagation();
                 onToggleBox();
               }}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold transition ${
+              className={`flex items-center gap-1 border px-2.5 py-1 font-mono text-[10px] font-bold transition ${
                 car.inPit
-                  ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
+                  ? "border-(--accent-border) bg-(--accent-soft) text-(--accent)"
                   : car.boxThisLap
-                    ? "border-rose-500/60 bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
-                    : "border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                    ? "border-(--rose) bg-(--rose)/15 text-(--rose)"
+                    : "border-(--accent) bg-(--accent) text-(--accent-contrast)"
               } disabled:cursor-not-allowed disabled:opacity-40`}
             >
-              <Wrench className="h-3.5 w-3.5" />
+              <Wrench className="h-3 w-3" />
               <span>
                 {car.inPit
                   ? copy.inPit
@@ -319,28 +295,26 @@ function DriverStrategyCard({
           </div>
 
           {prediction && (
-            <div className="rounded-lg border border-[#1E2631] bg-[#090B0E] px-2.5 py-1.5 font-mono text-[10px]">
-              <div className="flex flex-wrap items-center justify-between gap-1 text-slate-300">
+            <div className="border border-dashed border-(--border) bg-(--surface) px-2 py-1 font-mono text-[9px]">
+              <div className="flex items-center justify-between gap-1 text-(--dim)">
                 <span>
                   {copy.pitExitEstimate}:{" "}
-                  <strong className="text-amber-300">
+                  <strong className="text-(--accent)">
                     P{prediction.predictedPosition}
                   </strong>
                   {prediction.aheadCarCode && prediction.gapToAheadSec !== null && (
-                    <span className="text-slate-400">
+                    <span>
                       {" "}
                       ({copy.aheadOf} {prediction.aheadCarCode} +
                       {prediction.gapToAheadSec.toFixed(1)}s)
                     </span>
                   )}
                 </span>
-                <span className="tabular-nums text-slate-500">
-                  {copy.pitLossEst} ~{prediction.estimatedPitLossSec}s
-                </span>
+                <span className="tabular">~{prediction.estimatedPitLossSec}s</span>
               </div>
               {prediction.doubleStackRisk && (
-                <div className="mt-1 flex items-center gap-1 font-semibold text-amber-400">
-                  <AlertTriangle className="h-3 w-3" />
+                <div className="mt-0.5 flex items-center gap-1 font-semibold text-(--accent)">
+                  <AlertTriangle className="h-2.5 w-2.5" />
                   <span>{copy.doubleStackAlert}</span>
                 </div>
               )}
@@ -369,7 +343,7 @@ export function PitwallDeck({
     .sort((a, b) => (a.id === "player-1" ? -1 : b.id === "player-1" ? 1 : 0));
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2.5">
       {playerCars.map((car) => (
         <DriverStrategyCard
           key={car.id}

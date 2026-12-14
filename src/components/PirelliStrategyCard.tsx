@@ -1,9 +1,9 @@
 import { CloudRain } from "lucide-react";
 
-import { CIRCUITS } from "../engine/circuits";
-import { COMPOUND_SPECS, getPirelliSuggestions } from "../engine/physics";
-import type { RaceState } from "../engine/types";
-import type { Copy } from "../i18n/translations";
+import { CIRCUITS } from "@/engine/circuits";
+import { COMPOUND_SPECS, getPirelliSuggestions } from "@/engine/physics";
+import type { RaceState } from "@/engine/types";
+import type { Copy } from "@/i18n/translations";
 
 interface PirelliStrategyCardProps {
   race: RaceState;
@@ -15,21 +15,21 @@ export function PirelliStrategyCard({ race, copy }: PirelliStrategyCardProps) {
   const rec = getPirelliSuggestions(circuit, race);
 
   return (
-    <div className="rounded-xl border border-[#232B36] bg-[#0E1218]/90 overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-[#1E2530] px-3.5 py-2">
+    <div className="overflow-hidden border border-(--border) bg-(--bg)">
+      <div className="flex items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 font-mono">
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-400" />
-          <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-200">
+          <span className="inline-block h-2 w-2 bg-(--accent)" />
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
             {copy.pirelliTitle}
           </span>
         </div>
         {rec.crossoverCompound ? (
-          <span className="flex items-center gap-1 rounded bg-sky-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300 animate-pulse">
+          <span className="flex items-center gap-1 border border-(--cyan)/40 bg-(--cyan)/15 px-1.5 py-0.5 text-[9px] font-bold text-(--cyan) animate-pulse">
             <CloudRain className="h-3 w-3" />
             {copy.crossoverAlert} {rec.crossoverCompound}
           </span>
         ) : rec.options.some((o) => o.isWindowOpen) ? (
-          <span className="rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">
+          <span className="border border-(--emerald)/40 bg-(--emerald)/15 px-1.5 py-0.5 text-[9px] font-bold text-(--emerald) animate-pulse">
             {copy.pitWindowOpen}
           </span>
         ) : null}
@@ -46,25 +46,23 @@ export function PirelliStrategyCard({ race, copy }: PirelliStrategyCardProps) {
             <div key={opt.id} className="space-y-1">
               <div className="flex items-center justify-between font-mono text-[10px]">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-200">{label}</span>
-                  <span className="text-slate-400">
+                  <span className="font-bold text-(--text)">{label}</span>
+                  <span className="text-(--dim)">
                     {opt.stints
                       .map((s) => COMPOUND_SPECS[s.compound].shortLabel)
                       .join(" → ")}
                   </span>
                 </div>
                 <span
-                  className={`tabular-nums ${
-                    opt.isWindowOpen
-                      ? "font-bold text-emerald-300"
-                      : "text-slate-400"
+                  className={`tabular ${
+                    opt.isWindowOpen ? "font-bold text-(--emerald)" : "text-(--dim)"
                   }`}
                 >
                   {copy.pitWindowLabel}: {windowText}
                 </span>
               </div>
 
-              <div className="flex h-3.5 w-full overflow-hidden rounded-md bg-[#161C25]">
+              <div className="flex h-3 w-full overflow-hidden bg-(--surface)">
                 {opt.stints.map((stint, idx) => {
                   const spec = COMPOUND_SPECS[stint.compound];
                   const len = Math.max(1, stint.endLap - stint.startLap + 1);
@@ -73,7 +71,7 @@ export function PirelliStrategyCard({ race, copy }: PirelliStrategyCardProps) {
                     <div
                       key={idx}
                       title={`${spec.label}: L${stint.startLap}–L${stint.endLap}`}
-                      className="flex items-center justify-center border-r border-[#0E1218] font-mono text-[9px] font-black text-slate-950 last:border-r-0"
+                      className="flex items-center justify-center border-r border-(--bg) font-mono text-[8px] font-black text-slate-950 last:border-r-0"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: spec.color,

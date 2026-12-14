@@ -7,17 +7,19 @@ import {
   createRace,
   formatLapTime,
   getPirelliSuggestions,
+  hasSatisfiedCompoundRule,
   predictPitExit,
   stepRace,
 } from "./physics";
 import { DEFAULT_TEAM } from "./roster";
 
 describe("circuits spline & DRS zones", () => {
-  it("samples closed loops with positive arc length for all 6 circuits", () => {
+  it("samples closed loops with positive arc length for all 7 circuits", () => {
     const ids = Object.keys(CIRCUITS) as Array<keyof typeof CIRCUITS>;
     expect(ids).toEqual(
       expect.arrayContaining([
         "interlagos",
+        "bahrain",
         "silverstone",
         "suzuka",
         "monza",
@@ -249,5 +251,64 @@ describe("physics engine", () => {
     expect(updated.lastLapSec).not.toBeNull();
     // Out-lap should be roughly 1 lap (~80-115s), never double-counted (~180s+)
     expect(updated.lastLapSec!).toBeLessThan(130);
+  });
+
+  it("compresses the field under Safety Car, emits SC In This Lap, and locks DRS for 1 lap on restart", () => {
+    let race = createRace("interlagos", DEFAULT_TEAM, 999);
+    const circuit = CIRCUITS.interlagos;
+    // Spread cars out (~2s apart each -> ~20s to P10), then trigger SC
+    race = {
+      ...race,
+      currentLap: 8,
+      flag: "SC",
+      flagTimerSec: circuit.baseLapTimeSec * 2.4,
+      scInThisLap: false,
+      cars: race.cars.map((c, idx) => ({
+        ...c,
+        lap: 8,
+        lapProgress: Math.max(0.05, 0.7 - idx * 0.028),
+        totalDistance: 8 + Math.max(0.05, 0.7 - idx * 0.028),
+      })),
+    };
+
+    let sawScInThisLap = false;
+    // Run until SC ends (up to 3.0 laps)
+    for (let i = 0; i < 900 && race.flag === "SC"; i++) {
+      race = stepRace(race, 0.25);
+      if (race.scInThisLap) sawScInThisLap = true;
+    }
+
+    expect(sawScInThisLap).toBe(true);
+    expect(race.flag).toBe("GREEN");
+    // DRS should be locked until next lap
+    expect(race.drsEnabledFromLap).toBe(race.currentLap + 1);
+    // Field should be tightly packed behind leader
+    expect(race.cars[9].gapToLeaderSec).toBeLessThan(6.0);
+  });
+
+  it("checks FIA 2-dry-compound rule and accepts wet tire usage", () => {
+    const race = createRace("bahrain", DEFAULT_TEAM, 101);
+    const carSingleDry = {
+      ...race.cars[0],
+      stints: [{ compound: "MEDIUM" as const, startLap: 1, endLap: 57 }],
+    };
+    const carTwoDry = {
+      ...race.cars[0],
+      stints: [
+        { compound: "MEDIUM" as const, startLap: 1, endLap: 24 },
+        { compound: "HARD" as const, startLap: 25, endLap: 57 },
+      ],
+    };
+    const carWithInter = {
+      ...race.cars[0],
+      stints: [
+        { compound: "MEDIUM" as const, startLap: 1, endLap: 20 },
+        { compound: "INTER" as const, startLap: 21, endLap: 57 },
+      ],
+    };
+
+    expect(hasSatisfiedCompoundRule(carSingleDry)).toBe(false);
+    expect(hasSatisfiedCompoundRule(carTwoDry)).toBe(true);
+    expect(hasSatisfiedCompoundRule(carWithInter)).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 export type CircuitId =
   | "interlagos"
+  | "bahrain"
   | "silverstone"
   | "suzuka"
   | "monza"
@@ -97,6 +98,7 @@ export interface CarState {
   finished: boolean;
   finishPosition: number | null;
   finishTimeSec: number | null;
+  compoundPenaltySec?: number;
   gridPosition: number;
   /** Internal cooldown so cars don't swap positions back and forth every tick */
   overtakeCooldownSec: number;
@@ -172,6 +174,8 @@ export interface RaceState {
   currentLap: number;
   flag: FlagStatus;
   flagTimerSec: number;
+  scInThisLap: boolean;
+  drsEnabledFromLap: number;
   weather: WeatherState;
   cars: CarState[];
   fastestLapCarId: string | null;

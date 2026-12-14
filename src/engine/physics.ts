@@ -295,6 +295,7 @@ function createInitialCars(
     finished: false,
     finishPosition: null,
     finishTimeSec: null,
+    compoundPenaltySec: 0,
     gridPosition: 7,
     overtakeCooldownSec: 0,
     aiAggression: 0.5,
@@ -363,6 +364,7 @@ function createInitialCars(
       finished: false,
       finishPosition: null,
       finishTimeSec: null,
+      compoundPenaltySec: 0,
       gridPosition: gridPos,
       overtakeCooldownSec: 0,
       aiAggression: 0.35 + nextRand(rng) * 0.5,
@@ -420,6 +422,8 @@ export function createRace(
     currentLap: 1,
     flag: "GREEN",
     flagTimerSec: 0,
+    scInThisLap: false,
+    drsEnabledFromLap: 2,
     weather: {
       condition: "DRY",
       trackWetness: 0,
@@ -594,9 +598,26 @@ function resolveWeatherAndFlags(state: RaceState, circuit: CircuitDef, dtSec: nu
   // Safety Car / VSC events
   if (state.flag === "SC" || state.flag === "VSC") {
     state.flagTimerSec -= dtSec;
+    if (
+      state.flag === "SC" &&
+      !state.scInThisLap &&
+      state.flagTimerSec > 0 &&
+      state.flagTimerSec <= circuit.baseLapTimeSec * 0.78
+    ) {
+      state.scInThisLap = true;
+      pushRadio(state, {
+        severity: "warning",
+        key: "radio.scInThisLap",
+      });
+    }
     if (state.flagTimerSec <= 0) {
+      const wasSc = state.flag === "SC";
       state.flag = "GREEN";
       state.flagTimerSec = 0;
+      state.scInThisLap = false;
+      if (wasSc) {
+        state.drsEnabledFromLap = state.currentLap + 1;
+      }
       pushRadio(state, {
         severity: "success",
         key: "radio.greenFlag",
@@ -613,7 +634,8 @@ function resolveWeatherAndFlags(state: RaceState, circuit: CircuitDef, dtSec: nu
     if (nextRand(rng) < chancePerSec * dtSec) {
       const isSc = nextRand(rng) < 0.62;
       state.flag = isSc ? "SC" : "VSC";
-      state.flagTimerSec = isSc ? circuit.baseLapTimeSec * 2.3 : circuit.baseLapTimeSec * 1.4;
+      state.scInThisLap = false;
+      state.flagTimerSec = isSc ? circuit.baseLapTimeSec * 2.6 : circuit.baseLapTimeSec * 1.4;
       state.scUsedCount += 1;
       pushRadio(state, {
         severity: "critical",
@@ -665,12 +687,12 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
 
     updateAiStrategy(car, circuit, state, rng);
 
-    // DRS availability check
+    // DRS availability check (locked for 1 lap after SC restart per F1 regulations)
     car.drsActive =
       !car.inPit &&
       state.flag === "GREEN" &&
       state.weather.trackWetness < 0.3 &&
-      car.lap >= 2 &&
+      car.lap >= state.drsEnabledFromLap &&
       idx > 0 &&
       car.intervalToAheadSec <= 1.0 &&
       isInDrsZone(circuit, car.lapProgress);
@@ -780,17 +802,26 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
     );
     let lapDelta = dtSec / effectiveLapTime;
 
-    // Gentle pack compression under Safety Car
+    // Real F1 Safety Car pack catch-up & anti-overtake lock
     if (state.flag === "SC" && idx > 0) {
       const ahead = state.cars[idx - 1];
-      if (!ahead.inPit) {
+      if (!ahead.inPit && !ahead.finished) {
         const distGap = ahead.totalDistance - car.totalDistance;
-        const targetGap = 0.65 / circuit.baseLapTimeSec;
-        if (distGap > targetGap * 1.4) {
-          lapDelta *= 1.12;
-        } else if (distGap < targetGap * 0.7) {
-          lapDelta *= 0.88;
+        const targetGap = 0.42 / circuit.baseLapTimeSec;
+        if (distGap > targetGap * 1.15) {
+          // Catch up at delta speed (~1.08x base lap) until reaching SC queue
+          const catchUpDelta = dtSec / (circuit.baseLapTimeSec * 1.08);
+          lapDelta = Math.min(catchUpDelta, Math.max(0, distGap - targetGap));
+        } else {
+          const maxAllowed = Math.max(0, ahead.totalDistance - targetGap - car.totalDistance);
+          lapDelta = Math.min(lapDelta, maxAllowed);
         }
+      }
+    } else if (state.flag === "VSC" && idx > 0) {
+      const ahead = state.cars[idx - 1];
+      if (!ahead.inPit && !ahead.finished) {
+        const minGap = 0.35 / circuit.baseLapTimeSec;
+        lapDelta = Math.min(lapDelta, Math.max(0, ahead.totalDistance - minGap - car.totalDistance));
       }
     }
 
@@ -1009,6 +1040,25 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
         if (stint) stint.endLap = circuit.totalLaps;
       }
     }
+
+    // Apply FIA 2-dry-compound rule (+30s penalty if a dry race finishes with only 1 dry compound)
+    for (const c of state.cars) {
+      if (!hasSatisfiedCompoundRule(c)) {
+        c.compoundPenaltySec = 30;
+        c.finishTimeSec = (c.finishTimeSec ?? leaderFinish) + 30;
+      }
+    }
+    state.cars.sort((a, b) => (a.finishTimeSec ?? 1e9) - (b.finishTimeSec ?? 1e9));
+    const finalLeaderTime = state.cars[0]?.finishTimeSec ?? leaderFinish;
+    for (let i = 0; i < state.cars.length; i++) {
+      state.cars[i].position = i + 1;
+      state.cars[i].finishPosition = i + 1;
+      state.cars[i].gapToLeaderSec = Math.max(
+        0,
+        (state.cars[i].finishTimeSec ?? finalLeaderTime) - finalLeaderTime,
+      );
+    }
+
     state.flag = "FINISHED";
     const finalGaps: Record<string, number> = {};
     for (const c of state.cars) {
@@ -1085,6 +1135,13 @@ export function predictPitExit(state: RaceState, carId: string): PitExitPredicti
   };
 }
 
+export function hasSatisfiedCompoundRule(car: CarState): boolean {
+  const usedWets = car.stints.some((s) => s.compound === "INTER" || s.compound === "WET");
+  if (usedWets) return true;
+  const distinctDry = new Set(car.stints.map((s) => s.compound));
+  return distinctDry.size >= 2;
+}
+
 export function formatLapTime(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return "--:--.---";
   const mins = Math.floor(seconds / 60);
@@ -1102,6 +1159,10 @@ const CIRCUIT_PIRELLI_PROFILES: Record<
   interlagos: {
     oneStop: ["MEDIUM", "HARD", 0.45],
     twoStop: ["SOFT", "MEDIUM", "SOFT", 0.29, 0.66],
+  },
+  bahrain: {
+    oneStop: ["MEDIUM", "HARD", 0.42],
+    twoStop: ["SOFT", "HARD", "MEDIUM", 0.28, 0.64],
   },
   silverstone: {
     oneStop: ["MEDIUM", "HARD", 0.43],

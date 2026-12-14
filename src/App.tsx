@@ -12,12 +12,7 @@ import type { BroadcastBanner, LightsPhase } from "@/components/RaceBroadcastOve
 import { RadioFeed } from "@/components/RadioFeed";
 import { TeamModal } from "@/components/TeamModal";
 import { TimingTower } from "@/components/TimingTower";
-import {
-  type CameraPreset,
-  type ThemeMode,
-  TrackStage3D,
-} from "@/components/TrackStage3D";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { type ThemeMode, TrackCanvas } from "@/components/TrackCanvas";
 import { CIRCUITS } from "@/engine/circuits";
 import { createRace, formatLapTime, stepRace } from "@/engine/physics";
 import type {
@@ -40,7 +35,6 @@ export function App() {
   const [initialPrefs] = useState(() => loadPreferences());
   const [initialSeed] = useState(() => generateRaceSeed());
   const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("iso");
   const [circuitId, setCircuitId] = useState<CircuitId>(initialPrefs.circuitId);
   const [team, setTeam] = useState<TeamCustomization>(initialPrefs.team);
   const [startingCompounds, setStartingCompounds] = useState<StartingCompounds>(
@@ -69,6 +63,7 @@ export function App() {
   const [banner, setBanner] = useState<BroadcastBanner | null>(null);
 
   const prevFlagRef = useRef(race.flag);
+  const prevScInRef = useRef(race.scInThisLap);
   const prevRadioLenRef = useRef(race.radioLog.length);
   const prevFastestIdRef = useRef<string | null>(null);
   const last10ShownRef = useRef<boolean>(false);
@@ -148,6 +143,7 @@ export function App() {
         nextStarting,
       );
       prevFlagRef.current = fresh.flag;
+      prevScInRef.current = fresh.scInThisLap;
       prevRadioLenRef.current = fresh.radioLog.length;
       prevFastestIdRef.current = null;
       last10ShownRef.current = false;
@@ -195,6 +191,7 @@ export function App() {
   useEffect(() => {
     if (!raceStarted) {
       prevFlagRef.current = race.flag;
+      prevScInRef.current = race.scInThisLap;
       prevRadioLenRef.current = race.radioLog.length;
       return;
     }
@@ -222,6 +219,9 @@ export function App() {
           postRaceTimerRef.current = null;
         }, 1550);
       }
+    } else if (race.scInThisLap && !prevScInRef.current) {
+      if (soundEnabled) playRadioChime("sc");
+      triggerBanner("SC_IN");
     } else if (soundEnabled && race.radioLog.length > prevRadioLenRef.current) {
       playRadioChime("radio");
     }
@@ -255,9 +255,11 @@ export function App() {
 
     prevFastestIdRef.current = race.fastestLapCarId;
     prevFlagRef.current = race.flag;
+    prevScInRef.current = race.scInThisLap;
     prevRadioLenRef.current = race.radioLog.length;
   }, [
     race.flag,
+    race.scInThisLap,
     race.currentLap,
     race.fastestLapCarId,
     race.fastestLapSec,
@@ -356,10 +358,6 @@ export function App() {
       <BroadcastHeader
         circuitId={circuitId}
         onSelectCircuit={handleSelectCircuit}
-        currentLap={race.currentLap}
-        totalLaps={circuit.totalLaps}
-        flag={race.flag}
-        weather={race.weather}
         raceStarted={raceStarted}
         lightsActive={lightsPhase !== null}
         onStartRace={handleStartRace}
@@ -378,78 +376,60 @@ export function App() {
         copy={copy}
       />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-3 sm:p-4">
-        <div className="relative flex flex-1 flex-col gap-3 xl:flex-row">
-          {/* Left Pitwall Rail with shadcn Tabs */}
+      {/* Full-width spatial cockpit — all panels visible simultaneously */}
+      <main className="relative z-10 flex w-full flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
+        <div className="relative flex flex-1 flex-col gap-2.5 xl:flex-row">
+          {/* Left Column: Dual Driver Deck + Pirelli Strategy + Radio Feed */}
           <motion.aside
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="flex w-full shrink-0 flex-col border border-(--border) bg-(--surface-elevated) p-3 backdrop-blur-md xl:w-[372px]"
+            className="flex w-full shrink-0 flex-col gap-2.5 border border-(--border) bg-(--surface-elevated) p-2.5 backdrop-blur-md xl:w-[392px]"
           >
-            <Tabs defaultValue="deck" className="flex flex-1 flex-col">
-              <TabsList>
-                <TabsTrigger value="deck">Pitwall</TabsTrigger>
-                <TabsTrigger value="strategy">Pirelli &amp; Gap</TabsTrigger>
-                <TabsTrigger value="radio">
-                  {lang === "pt" ? "Rádio" : "Radio"}
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="deck" className="flex-1 overflow-y-auto">
-                <PitwallDeck
-                  race={race}
-                  raceStarted={raceStarted}
-                  selectedPlayerId={selectedPlayerId}
-                  onSelectPlayer={setSelectedPlayerId}
-                  onSetPaceMode={(id, mode: PaceMode) =>
-                    mutatePlayerCar(id, (c) => {
-                      c.paceMode = mode;
-                    })
+            <PitwallDeck
+              race={race}
+              raceStarted={raceStarted}
+              selectedPlayerId={selectedPlayerId}
+              onSelectPlayer={setSelectedPlayerId}
+              onSetPaceMode={(id, mode: PaceMode) =>
+                mutatePlayerCar(id, (c) => {
+                  c.paceMode = mode;
+                })
+              }
+              onSetErsMode={(id, mode: ErsMode) =>
+                mutatePlayerCar(id, (c) => {
+                  c.ersMode = mode;
+                })
+              }
+              onSetStartingCompound={handleSetStartingCompound}
+              onSetNextCompound={(id, compound: Compound) =>
+                mutatePlayerCar(id, (c) => {
+                  c.nextCompound = compound;
+                })
+              }
+              onToggleBox={(id) => {
+                if (!raceStarted) return;
+                if (soundEnabled) playRadioChime("box");
+                mutatePlayerCar(id, (c) => {
+                  if (!c.inPit && !c.finished) {
+                    c.boxThisLap = !c.boxThisLap;
                   }
-                  onSetErsMode={(id, mode: ErsMode) =>
-                    mutatePlayerCar(id, (c) => {
-                      c.ersMode = mode;
-                    })
-                  }
-                  onSetStartingCompound={handleSetStartingCompound}
-                  onSetNextCompound={(id, compound: Compound) =>
-                    mutatePlayerCar(id, (c) => {
-                      c.nextCompound = compound;
-                    })
-                  }
-                  onToggleBox={(id) => {
-                    if (!raceStarted) return;
-                    if (soundEnabled) playRadioChime("box");
-                    mutatePlayerCar(id, (c) => {
-                      if (!c.inPit && !c.finished) {
-                        c.boxThisLap = !c.boxThisLap;
-                      }
-                    });
-                  }}
-                  copy={copy}
-                />
-              </TabsContent>
-
-              <TabsContent value="strategy" className="space-y-3 overflow-y-auto">
-                <PirelliStrategyCard race={race} copy={copy} />
-                <GapChart race={race} focusedCarId={focusedCarId} copy={copy} />
-              </TabsContent>
-
-              <TabsContent value="radio" className="overflow-y-auto">
-                <RadioFeed messages={race.radioLog} lang={lang} copy={copy} />
-              </TabsContent>
-            </Tabs>
+                });
+              }}
+              copy={copy}
+            />
+            <PirelliStrategyCard race={race} copy={copy} />
+            <RadioFeed messages={race.radioLog} lang={lang} copy={copy} />
           </motion.aside>
 
-          {/* Center 3D Three.js Real GPS Track Stage */}
+          {/* Center 2D Official F1 Broadcast Track Canvas */}
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-1 flex-col"
           >
-            <TrackStage3D
+            <TrackCanvas
               race={race}
               raceStarted={raceStarted}
               lightsPhase={lightsPhase}
@@ -460,35 +440,31 @@ export function App() {
               selectedPlayerId={selectedPlayerId}
               onSelectCar={handleSelectCar}
               theme={theme}
-              cameraPreset={cameraPreset}
-              onChangeCameraPreset={setCameraPreset}
               copy={copy}
             />
           </motion.section>
 
-          {/* Right 20-Car Timing Tower */}
+          {/* Right Column: 20-Car Timing Tower + Gap-to-Leader Chart */}
           <motion.div
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="h-[430px] w-full shrink-0 xl:h-auto xl:w-[376px]"
+            className="flex w-full shrink-0 flex-col gap-2.5 xl:w-[388px]"
           >
-            <TimingTower
-              race={race}
-              focusedCarId={focusedCarId}
-              onFocusCar={handleSelectCar}
-              copy={copy}
-            />
+            <div className="min-h-[380px] flex-1">
+              <TimingTower
+                race={race}
+                focusedCarId={focusedCarId}
+                onFocusCar={handleSelectCar}
+                copy={copy}
+              />
+            </div>
+            <GapChart race={race} focusedCarId={focusedCarId} copy={copy} />
           </motion.div>
         </div>
 
-        {/* Bottom Editorial Telemetry Strip */}
-        <PitTelemetryStrip
-          race={race}
-          focusedCarId={focusedCarId}
-          selectedPlayerId={selectedPlayerId}
-          copy={copy}
-        />
+        {/* Bottom Race-Level Telemetry Strip (Lap, Flag, Weather, Fastest Lap) */}
+        <PitTelemetryStrip race={race} lang={lang} copy={copy} />
       </main>
 
       {teamModalOpen && (

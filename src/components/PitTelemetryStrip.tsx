@@ -1,77 +1,123 @@
+import { CloudDrizzle, CloudRain, Flag, Sun, Zap } from "lucide-react";
+
 import { NumberTicker } from "@/components/reactbits/NumberTicker";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { CIRCUITS } from "@/engine/circuits";
-import { COMPOUND_SPECS, formatLapTime } from "@/engine/physics";
+import { formatLapTime } from "@/engine/physics";
 import type { RaceState } from "@/engine/types";
-import type { Copy } from "@/i18n/translations";
+import type { Copy, Lang } from "@/i18n/translations";
 
 interface PitTelemetryStripProps {
   race: RaceState;
-  focusedCarId: string | null;
-  selectedPlayerId: string;
+  lang: Lang;
   copy: Copy;
 }
 
-export function PitTelemetryStrip({
-  race,
-  focusedCarId,
-  selectedPlayerId,
-  copy,
-}: PitTelemetryStripProps) {
-  const car =
-    race.cars.find((c) => c.id === (focusedCarId ?? selectedPlayerId)) ??
-    race.cars[0];
+function formatClock(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function PitTelemetryStrip({ race, lang, copy }: PitTelemetryStripProps) {
   const circuit = CIRCUITS[race.circuitId];
-  const spec = COMPOUND_SPECS[car.compound];
+  const progressPct = Math.min(100, (race.currentLap / circuit.totalLaps) * 100);
+
+  const flagText =
+    race.flag === "SC"
+      ? race.scInThisLap
+        ? copy.scInThisLap
+        : copy.flagSc
+      : race.flag === "VSC"
+        ? copy.flagVsc
+        : race.flag === "FINISHED"
+          ? copy.flagFinished
+          : copy.flagGreen;
+
+  const flagTone =
+    race.flag === "SC" || race.flag === "VSC"
+      ? "text-(--accent)"
+      : race.flag === "FINISHED"
+        ? "text-(--text)"
+        : "text-(--emerald)";
+
+  const WeatherIcon =
+    race.weather.condition === "HEAVY_RAIN"
+      ? CloudRain
+      : race.weather.condition === "LIGHT_RAIN" || race.weather.condition === "DAMP"
+        ? CloudDrizzle
+        : Sun;
+
+  const fastestCar = race.fastestLapCarId
+    ? race.cars.find((c) => c.id === race.fastestLapCarId) ?? null
+    : null;
+  const leader = race.cars[0];
 
   return (
     <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-      <SpotlightCard className="p-3">
+      {/* 1. Lap & Race Progress */}
+      <SpotlightCard className="px-3.5 py-2.5">
         <div className="font-mono text-[10px] uppercase tracking-wider text-(--dim)">
-          {car.code} · {copy.pos} / {copy.gap}
+          {copy.lap} · {circuit.name}
         </div>
-        <div className="mt-1 flex items-baseline gap-2 font-display text-2xl font-bold text-(--text)">
-          <span>P{car.position}</span>
-          <span className="font-mono text-xs font-normal text-(--accent)">
-            {car.position === 1 ? copy.leader : `+${car.gapToLeaderSec.toFixed(1)}s`}
-          </span>
-        </div>
-      </SpotlightCard>
-
-      <SpotlightCard className="p-3">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-(--dim)">
-          {copy.lap} / {copy.bestLap}
-        </div>
-        <div className="mt-1 flex items-baseline gap-2 font-display text-2xl font-bold text-(--text)">
+        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold text-(--text)">
           <span className="tabular">
             {String(race.currentLap).padStart(2, "0")}/{circuit.totalLaps}
           </span>
-          <span className="font-mono text-xs font-normal text-(--violet)">
-            {formatLapTime(car.bestLapSec)}
+          <span className="font-mono text-xs font-normal text-(--dim)">
+            <NumberTicker value={progressPct} decimals={0} suffix="%" /> · {formatClock(race.elapsedSec)}
           </span>
         </div>
       </SpotlightCard>
 
-      <SpotlightCard className="p-3">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-(--dim)">
-          {copy.tireHealth} ({spec.shortLabel})
+      {/* 2. Race Control / Flag Status */}
+      <SpotlightCard className="px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
+          <Flag className="h-3 w-3" />
+          <span>{lang === "pt" ? "CONTROLE DE PROVA" : "RACE CONTROL"}</span>
         </div>
-        <div className="mt-1 flex items-baseline gap-2 font-display text-2xl font-bold text-(--emerald)">
-          <NumberTicker value={car.tireWearPct} decimals={0} suffix="%" />
+        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold">
+          <span className={flagTone}>{flagText}</span>
           <span className="font-mono text-xs font-normal text-(--dim)">
-            {car.tireAgeLaps} {copy.lapsUnit}
+            SC {race.scUsedCount}×
           </span>
         </div>
       </SpotlightCard>
 
-      <SpotlightCard className="p-3">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-(--dim)">
-          {copy.ersDeploy} · {copy.trackWetness}
+      {/* 3. Weather & Track Wetness */}
+      <SpotlightCard className="px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
+          <WeatherIcon className="h-3 w-3 text-(--cyan)" />
+          <span>{copy.trackWetness}</span>
         </div>
-        <div className="mt-1 flex items-baseline gap-2 font-display text-2xl font-bold text-(--cyan)">
-          <NumberTicker value={car.ersPct} decimals={0} suffix="%" />
+        <div className="mt-1 flex items-baseline gap-2 font-display text-xl font-bold text-(--cyan)">
+          <span>{copy.weatherLabel[race.weather.condition]}</span>
           <span className="font-mono text-xs font-normal text-(--dim)">
-            {Math.round(race.weather.trackWetness * 100)}% {copy.weatherLabel[race.weather.condition]}
+            <NumberTicker value={race.weather.trackWetness * 100} decimals={0} suffix="%" /> ·{" "}
+            {copy.rainChance} {Math.round(race.weather.rainForecastPct)}%
+            {race.weather.forecastWindowLaps !== null
+              ? ` (${race.weather.forecastWindowLaps}v)`
+              : ""}
+          </span>
+        </div>
+      </SpotlightCard>
+
+      {/* 4. Fastest Lap Live Telemetry */}
+      <SpotlightCard className="px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-(--dim)">
+          <Zap className="h-3 w-3 text-(--violet)" />
+          <span>{copy.fastestLapBadge}</span>
+        </div>
+        <div className="mt-1 flex items-baseline gap-2.5 font-display text-xl font-bold text-(--violet)">
+          <span className="tabular">
+            {fastestCar && race.fastestLapSec !== null
+              ? formatLapTime(race.fastestLapSec)
+              : "--:--.---"}
+          </span>
+          <span className="font-mono text-xs font-normal text-(--dim)">
+            {fastestCar
+              ? `${fastestCar.code} (P${fastestCar.position})`
+              : `${leader.code} P1`}
           </span>
         </div>
       </SpotlightCard>

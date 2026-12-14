@@ -116,6 +116,11 @@ export function PostRaceModal({
                     <span className={delta >= 0 ? "text-(--emerald)" : "text-(--rose)"}>
                       ({delta >= 0 ? `+${delta}` : delta})
                     </span>
+                    {car.compoundPenaltySec ? (
+                      <span className="border border-(--rose)/40 bg-(--rose)/15 px-1.5 py-0.5 text-[10px] font-bold text-(--rose)">
+                        {copy.compoundPenaltyNote}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex items-center gap-3 text-(--dim)">
                     <span>

@@ -10,6 +10,11 @@ export interface Copy {
   flagGreen: string;
   flagVsc: string;
   flagSc: string;
+  scInThisLap: string;
+  drsLocked: string;
+  twoCompPending: string;
+  twoCompDone: string;
+  compoundPenaltyNote: string;
   flagFinished: string;
   pause: string;
   newRace: string;
@@ -108,6 +113,11 @@ export const COPY: Record<Lang, Copy> = {
     flagGreen: "BANDEIRA VERDE",
     flagVsc: "VSC ATIVO",
     flagSc: "SAFETY CAR",
+    scInThisLap: "SAFETY CAR IN THIS LAP",
+    drsLocked: "DRS Bloq.",
+    twoCompPending: "2-COMP",
+    twoCompDone: "2-COMP ✓",
+    compoundPenaltyNote: "+30s (1 composto)",
     flagFinished: "BANDEIRA QUADRICULADA",
     pause: "PAUSA",
     newRace: "Nova Corrida",
@@ -209,6 +219,11 @@ export const COPY: Record<Lang, Copy> = {
     flagGreen: "GREEN FLAG",
     flagVsc: "VSC DEPLOYED",
     flagSc: "SAFETY CAR",
+    scInThisLap: "SAFETY CAR IN THIS LAP",
+    drsLocked: "DRS Locked",
+    twoCompPending: "2-COMP",
+    twoCompDone: "2-COMP ✓",
+    compoundPenaltyNote: "+30s (1 compound)",
     flagFinished: "CHECKERED FLAG",
     pause: "PAUSE",
     newRace: "New Race",
@@ -325,8 +340,12 @@ export function formatRadioMessage(msg: RadioMessage, lang: Lang): string {
         : `Rain stopped — track starting to dry toward slick crossover.`;
     case "radio.safetyCar":
       return lang === "pt"
-        ? `SAFETY CAR na pista! Janela barata de box (~50% menos perda).`
-        : `SAFETY CAR deployed! Cheap pit window open (~50% less time loss).`;
+        ? `SAFETY CAR na pista! Pelotão agrupando e janela barata de box.`
+        : `SAFETY CAR deployed! Field bunching & cheap pit window open.`;
+    case "radio.scInThisLap":
+      return lang === "pt"
+        ? `SAFETY CAR IN THIS LAP! Prepare ERS OVERTAKE e ritmo para a relargada!`
+        : `SAFETY CAR IN THIS LAP! Prep OVERTAKE & pace for the restart!`;
     case "radio.vsc":
       return lang === "pt"
         ? `VSC ativo! Redução de perda no pit lane.`

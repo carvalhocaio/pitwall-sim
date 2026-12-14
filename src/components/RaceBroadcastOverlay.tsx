@@ -7,6 +7,7 @@ export type LightsPhase = null | 1 | 2 | 3 | 4 | 5 | "OUT";
 export type BroadcastEventKind =
   | "GREEN"
   | "SC"
+  | "SC_IN"
   | "VSC"
   | "LAST_10"
   | "FINAL_LAP"
@@ -121,8 +122,8 @@ export function RaceBroadcastOverlay({
       {lightsPhase === null && banner && (
         <div
           key={banner.id}
-          className={`animate-f1-banner mt-1 flex items-center gap-2.5 rounded-lg border px-4 py-2 font-mono shadow-xl backdrop-blur ${
-            banner.kind === "SC" || banner.kind === "VSC"
+          className={`animate-f1-banner mt-1 flex items-center gap-2.5 border px-4 py-2 font-mono shadow-xl backdrop-blur ${
+            banner.kind === "SC" || banner.kind === "VSC" || banner.kind === "SC_IN"
               ? "bg-hazard-stripes border-amber-400/70 bg-[#14110A]/95 text-amber-200"
               : banner.kind === "GREEN"
                 ? "border-emerald-400/70 bg-[#0A1812]/95 text-emerald-200"
@@ -147,17 +148,19 @@ export function RaceBroadcastOverlay({
             <span>
               {banner.kind === "SC"
                 ? copy.flagSc
-                : banner.kind === "VSC"
-                  ? copy.flagVsc
-                  : banner.kind === "GREEN"
-                    ? copy.flagGreen
-                    : banner.kind === "LAST_10"
-                      ? copy.last10Laps
-                      : banner.kind === "FINAL_LAP"
-                        ? copy.finalLap
-                        : banner.kind === "FASTEST_LAP"
-                          ? copy.newFastestLap
-                          : copy.checkeredWave}
+                : banner.kind === "SC_IN"
+                  ? copy.scInThisLap
+                  : banner.kind === "VSC"
+                    ? copy.flagVsc
+                    : banner.kind === "GREEN"
+                      ? copy.flagGreen
+                      : banner.kind === "LAST_10"
+                        ? copy.last10Laps
+                        : banner.kind === "FINAL_LAP"
+                          ? copy.finalLap
+                          : banner.kind === "FASTEST_LAP"
+                            ? copy.newFastestLap
+                            : copy.checkeredWave}
             </span>
             {banner.detail && (
               <span className="rounded bg-black/35 px-1.5 py-0.5 text-[11px] font-semibold text-slate-100">

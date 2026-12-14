@@ -12,14 +12,14 @@ interface RadioFeedProps {
 export function RadioFeed({ messages, lang, copy }: RadioFeedProps) {
   return (
     <div className="border border-(--border) bg-(--bg)">
-      <div className="flex items-center gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 font-mono">
+      <div className="flex items-center gap-2 border-b border-(--border) bg-(--surface) px-3 py-1.5 font-mono">
         <Radio className="h-3.5 w-3.5 text-(--accent)" />
         <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text)">
           {copy.radioTitle}
         </span>
       </div>
-      <div className="max-h-[340px] divide-y divide-(--border) overflow-y-auto px-3 py-1 font-mono text-[11px]">
-        {messages.slice(0, 16).map((msg) => {
+      <div className="max-h-28 divide-y divide-(--border) overflow-y-auto px-3 py-1 font-mono text-[10px]">
+        {messages.slice(0, 12).map((msg) => {
           const tone =
             msg.severity === "critical"
               ? "text-(--accent)"
@@ -29,8 +29,8 @@ export function RadioFeed({ messages, lang, copy }: RadioFeedProps) {
                   ? "text-(--emerald)"
                   : "text-(--text)";
           return (
-            <div key={msg.id} className="flex items-baseline gap-2.5 py-2">
-              <span className="tabular shrink-0 text-[10px] text-(--dim)">
+            <div key={msg.id} className="flex items-baseline gap-2 py-1">
+              <span className="tabular shrink-0 text-[9px] text-(--dim)">
                 L{String(msg.lap).padStart(2, "0")}
               </span>
               <span className={tone}>{formatRadioMessage(msg, lang)}</span>

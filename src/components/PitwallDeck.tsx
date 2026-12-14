@@ -1,6 +1,6 @@
 import { AlertTriangle, BatteryCharging, Wrench } from "lucide-react";
 
-import { COMPOUND_SPECS, predictPitExit } from "@/engine/physics";
+import { COMPOUND_SPECS, hasSatisfiedCompoundRule, predictPitExit } from "@/engine/physics";
 import type {
   CarState,
   Compound,
@@ -55,6 +55,7 @@ function DriverStrategyCard({
   const spec = COMPOUND_SPECS[car.compound];
   const nearCliff = car.tireWearPct <= spec.cliffThresholdPct + 4;
   const prediction = raceStarted ? predictPitExit(race, car.id) : null;
+  const compOk = hasSatisfiedCompoundRule(car);
 
   return (
     <div
@@ -93,6 +94,15 @@ function DriverStrategyCard({
         </div>
 
         <div className="flex items-center gap-1.5">
+          <span
+            className={`border px-1 py-0.5 font-mono text-[8px] font-semibold ${
+              compOk
+                ? "border-(--emerald)/40 bg-(--emerald)/10 text-(--emerald)"
+                : "border-(--accent-border) bg-(--accent-soft) text-(--accent)"
+            }`}
+          >
+            {compOk ? copy.twoCompDone : copy.twoCompPending}
+          </span>
           <span
             className="inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold"
             style={{

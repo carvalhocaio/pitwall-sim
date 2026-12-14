@@ -18,18 +18,24 @@ beforeAll(() => {
 });
 
 describe("Pitwall Sim UI", () => {
-  it("renders in Sumi Dark theme, toggles to Washi Light, switches rail tabs and circuits", () => {
+  it("renders full-width layout with Pirelli, Radio, Gap & Timing Tower visible simultaneously and switches to Bahrain", () => {
     render(<App />);
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(screen.getByText(/PITWALL 3D/i)).toBeTruthy();
+    expect(screen.getByText("PITWALL")).toBeTruthy();
+
+    // Simultaneous visibility without tabs
+    expect(screen.getByText(/SUGESTÃO PIRELLI/i)).toBeTruthy();
+    expect(screen.getByText(/RÁDIO DO ENGENHEIRO/i)).toBeTruthy();
+    expect(screen.getByText(/TIMING TOWER AO VIVO/i)).toBeTruthy();
+    expect(screen.getByText(/GAP PARA O LÍDER/i)).toBeTruthy();
 
     // Toggle theme to Washi Light
     fireEvent.click(screen.getByRole("button", { name: "Washi" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-    // Switch to Silverstone
-    fireEvent.click(screen.getByRole("button", { name: "Silverstone" }));
-    expect(screen.getByText(/SILVERSTONE · Northamptonshire/i)).toBeTruthy();
+    // Switch to Bahrain
+    fireEvent.click(screen.getByRole("button", { name: "Bahrain" }));
+    expect(screen.getByText(/Sakhir, BH/i)).toBeTruthy();
   });
 });

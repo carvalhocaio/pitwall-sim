@@ -1,12 +1,8 @@
 import {
-  CloudDrizzle,
-  CloudRain,
-  Flag,
   Pause,
   Play,
   RotateCcw,
   Settings2,
-  Sun,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -14,17 +10,13 @@ import {
 import { DecryptedText } from "@/components/reactbits/DecryptedText";
 import { Button } from "@/components/ui/button";
 import { CIRCUITS } from "@/engine/circuits";
-import type { CircuitId, FlagStatus, WeatherState } from "@/engine/types";
+import type { CircuitId } from "@/engine/types";
 import type { Copy, Lang } from "@/i18n/translations";
-import type { ThemeMode } from "./TrackStage3D";
+import type { ThemeMode } from "./TrackCanvas";
 
 interface BroadcastHeaderProps {
   circuitId: CircuitId;
   onSelectCircuit: (id: CircuitId) => void;
-  currentLap: number;
-  totalLaps: number;
-  flag: FlagStatus;
-  weather: WeatherState;
   raceStarted: boolean;
   lightsActive: boolean;
   onStartRace: () => void;
@@ -48,10 +40,6 @@ const SPEEDS = [0, 1, 2, 4, 8];
 export function BroadcastHeader({
   circuitId,
   onSelectCircuit,
-  currentLap,
-  totalLaps,
-  flag,
-  weather,
   raceStarted,
   lightsActive,
   onStartRace,
@@ -69,40 +57,8 @@ export function BroadcastHeader({
   onResetRace,
   copy,
 }: BroadcastHeaderProps) {
-  const flagBadge = (() => {
-    switch (flag) {
-      case "SC":
-        return {
-          label: copy.flagSc,
-          cls: "border-(--accent) bg-(--accent-soft) text-(--accent) animate-pulse",
-        };
-      case "VSC":
-        return {
-          label: copy.flagVsc,
-          cls: "border-(--accent-border) bg-(--accent-soft) text-(--accent) animate-pulse",
-        };
-      case "FINISHED":
-        return {
-          label: copy.flagFinished,
-          cls: "border-(--text)/40 bg-(--surface) text-(--text)",
-        };
-      default:
-        return {
-          label: copy.flagGreen,
-          cls: "border-(--emerald)/45 bg-(--emerald)/12 text-(--emerald)",
-        };
-    }
-  })();
-
-  const WeatherIcon =
-    weather.condition === "HEAVY_RAIN"
-      ? CloudRain
-      : weather.condition === "LIGHT_RAIN" || weather.condition === "DAMP"
-        ? CloudDrizzle
-        : Sun;
-
   return (
-    <header className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-b border-(--border) bg-(--header-bg) px-4 py-2 backdrop-blur-md">
+    <header className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-b border-(--border) bg-(--header-bg) px-3 py-2 backdrop-blur-md">
       {/* Brand + Circuit Selector */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2.5 pr-1">
@@ -116,7 +72,7 @@ export function BroadcastHeader({
                 <DecryptedText text={teamName} speed={22} />
               </span>
               <span className="border border-(--accent-border) bg-(--accent-soft) px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-(--accent)">
-                PITWALL 3D
+                PITWALL
               </span>
             </div>
             <p className="hidden font-mono text-[10px] text-(--dim) xl:block">
@@ -144,34 +100,6 @@ export function BroadcastHeader({
             );
           })}
         </nav>
-      </div>
-
-      {/* Center Live Status */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5 border border-(--border) bg-(--surface) px-2.5 py-1 font-mono text-xs">
-          <span className="text-[10px] text-(--dim)">{copy.lap}</span>
-          <span className="tabular font-bold text-(--text)">
-            {String(currentLap).padStart(2, "0")}
-            <span className="text-(--dim)">/{totalLaps}</span>
-          </span>
-        </div>
-
-        <div
-          className={`flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider ${flagBadge.cls}`}
-        >
-          <Flag className="h-3 w-3" />
-          <span>{flagBadge.label}</span>
-        </div>
-
-        <div className="hidden items-center gap-2 border border-(--border) bg-(--surface) px-2.5 py-1 font-mono text-[10px] 2xl:flex">
-          <WeatherIcon className="h-3.5 w-3.5 text-(--cyan)" />
-          <span className="font-semibold text-(--text)">
-            {copy.weatherLabel[weather.condition]}
-          </span>
-          <span className="text-(--dim)">
-            · {Math.round(weather.rainForecastPct)}%
-          </span>
-        </div>
       </div>
 
       {/* Right Sim & Utility Controls */}

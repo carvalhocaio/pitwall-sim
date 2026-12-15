@@ -390,7 +390,13 @@ export function TrackCanvas({
       }
 
       if (car.isPlayer || isSelected || car.position === 1) {
-        const label = `${car.code} P${car.position}`;
+        const showSpeed =
+          raceStarted &&
+          car.speedKmh > 0 &&
+          (car.id === selectedPlayerId || car.id === focusedCarId);
+        const label = showSpeed
+          ? `${car.code} P${car.position} · ${Math.round(car.speedKmh)} ${copy.speedUnit}`
+          : `${car.code} P${car.position}`;
         ctx.font = "700 10px 'JetBrains Mono', monospace";
         const tw = ctx.measureText(label).width;
         const bx = Math.max(4, Math.min(width - tw - 12, p.x - tw / 2 - 4));
@@ -450,7 +456,7 @@ export function TrackCanvas({
     }
 
     ctx.restore();
-  }, [race, focusedCarId, selectedPlayerId, size, theme]);
+  }, [race, raceStarted, focusedCarId, selectedPlayerId, size, theme, copy.speedUnit]);
 
   const findCarAtEvent = useCallback(
     (evt: React.MouseEvent<HTMLCanvasElement>): string | null => {

@@ -104,6 +104,8 @@ export interface CarState {
   overtakeCooldownSec: number;
   /** Random strategy variance for AI cars */
   aiAggression: number;
+  /** Instantaneous simulated telemetry speed (km/h) */
+  speedKmh: number;
 }
 
 export interface LapGapSample {

@@ -1,4 +1,4 @@
-import { AlertTriangle, BatteryCharging, Wrench } from "lucide-react";
+import { AlertTriangle, BatteryCharging, Gauge, Wrench } from "lucide-react";
 
 import { COMPOUND_SPECS, hasSatisfiedCompoundRule, predictPitExit } from "@/engine/physics";
 import type {
@@ -119,7 +119,7 @@ function DriverStrategyCard({
         </div>
       </div>
 
-      {/* Tire Life + ERS Bars */}
+      {/* Tire Life + ERS + Live Speed Bars */}
       <div className="grid grid-cols-2 gap-2">
         <div>
           <div className="mb-1 flex items-center justify-between font-mono text-[9px]">
@@ -129,19 +129,21 @@ function DriverStrategyCard({
                 nearCliff ? "animate-pulse text-(--rose)" : "text-(--text)"
               }`}
             >
-              {Math.round(car.tireWearPct)}%
+              {car.tireWearPct.toFixed(1)}%
             </span>
           </div>
           <div className="h-1.5 overflow-hidden bg-(--surface-interactive)">
             <div
-              className={`h-full transition-all ${
+              className={`h-full transition-colors ${
                 nearCliff
                   ? "bg-(--rose)"
                   : car.tireWearPct > 55
                     ? "bg-(--emerald)"
                     : "bg-(--accent)"
               }`}
-              style={{ width: `${Math.max(2, car.tireWearPct)}%` }}
+              style={{
+                width: `${Math.max(0, Math.min(100, car.tireWearPct)).toFixed(2)}%`,
+              }}
             />
           </div>
         </div>
@@ -153,15 +155,56 @@ function DriverStrategyCard({
               {copy.ersDeploy}
             </span>
             <span className="tabular font-semibold text-(--cyan)">
-              {Math.round(car.ersPct)}%
+              {car.ersPct.toFixed(1)}%
             </span>
           </div>
           <div className="h-1.5 overflow-hidden bg-(--surface-interactive)">
             <div
-              className="h-full bg-(--cyan) transition-all"
-              style={{ width: `${Math.max(2, car.ersPct)}%` }}
+              className="h-full bg-(--cyan)"
+              style={{
+                width: `${Math.max(0, Math.min(100, car.ersPct)).toFixed(2)}%`,
+              }}
             />
           </div>
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-0.5 flex items-center justify-between font-mono text-[9px]">
+          <span className="flex items-center gap-1 text-(--dim)">
+            <Gauge className="h-2.5 w-2.5 text-(--text)" />
+            <span>{copy.speedLabel}</span>
+            {car.inPit ? (
+              <span className="border border-(--accent-border) bg-(--accent-soft) px-1 text-[8px] font-bold text-(--accent)">
+                {copy.inPit}
+              </span>
+            ) : car.drsActive ? (
+              <span className="border border-(--emerald)/40 bg-(--emerald)/15 px-1 text-[8px] font-bold text-(--emerald)">
+                DRS
+              </span>
+            ) : null}
+          </span>
+          <span
+            className={`tabular font-semibold ${
+              car.drsActive ? "text-(--emerald)" : "text-(--text)"
+            }`}
+          >
+            {Math.round(car.speedKmh)} {copy.speedUnit}
+          </span>
+        </div>
+        <div className="h-1 overflow-hidden bg-(--surface-interactive)">
+          <div
+            className={`h-full transition-colors ${
+              car.inPit
+                ? "bg-(--accent)"
+                : car.drsActive
+                  ? "bg-(--emerald)"
+                  : "bg-(--text)"
+            }`}
+            style={{
+              width: `${Math.max(0, Math.min(100, (car.speedKmh / 350) * 100)).toFixed(2)}%`,
+            }}
+          />
         </div>
       </div>
 

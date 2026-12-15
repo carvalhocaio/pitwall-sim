@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { CIRCUITS, getSampledTrack, isInDrsZone, pointAtProgress } from "./circuits";
+import {
+  CIRCUITS,
+  getSampledTrack,
+  isInDrsZone,
+  pointAtProgress,
+  trackCurvatureAtProgress,
+} from "./circuits";
 import {
   computeEffectiveLapTime,
   computeWeatherPenalty,
@@ -310,5 +316,42 @@ describe("physics engine", () => {
     expect(hasSatisfiedCompoundRule(carSingleDry)).toBe(false);
     expect(hasSatisfiedCompoundRule(carTwoDry)).toBe(true);
     expect(hasSatisfiedCompoundRule(carWithInter)).toBe(true);
+  });
+
+  it("computes realistic driver speed in km/h on track, pit lane, and behind Safety Car", () => {
+    let race = createRace("monza", DEFAULT_TEAM, 321);
+    for (const car of race.cars) {
+      expect(car.speedKmh).toBe(0);
+    }
+
+    // Accelerate on green track
+    for (let i = 0; i < 40; i++) {
+      race = stepRace(race, 0.25);
+    }
+
+    const p1 = race.cars.find((c) => c.id === "player-1")!;
+    expect(p1.speedKmh).toBeGreaterThan(75);
+    expect(p1.speedKmh).toBeLessThan(370);
+    expect(trackCurvatureAtProgress("monza", p1.lapProgress)).toBeGreaterThanOrEqual(0);
+    expect(trackCurvatureAtProgress("monza", p1.lapProgress)).toBeLessThanOrEqual(1);
+
+    // Pit lane speed limiter (~80 km/h at Monza)
+    p1.inPit = true;
+    p1.pitTimerRemainingSec = 20;
+    for (let i = 0; i < 30; i++) {
+      race = stepRace(race, 0.25);
+    }
+    const p1Pit = race.cars.find((c) => c.id === "player-1")!;
+    expect(p1Pit.speedKmh).toBeGreaterThan(70);
+    expect(p1Pit.speedKmh).toBeLessThanOrEqual(85);
+
+    // Safety Car caps on-track speed
+    let scRace = createRace("interlagos", DEFAULT_TEAM, 123);
+    scRace = { ...scRace, flag: "SC", flagTimerSec: 60 };
+    for (let i = 0; i < 40; i++) {
+      scRace = stepRace(scRace, 0.25);
+    }
+    const scCar = scRace.cars.find((c) => c.id === "player-1")!;
+    expect(scCar.speedKmh).toBeLessThanOrEqual(168);
   });
 });

@@ -48,6 +48,8 @@ export interface Copy {
     ATTACK: string;
   };
   ersDeploy: string;
+  speedLabel: string;
+  speedUnit: string;
   ersLabels: {
     HARVEST: string;
     BALANCED: string;
@@ -156,6 +158,8 @@ export const COPY: Record<Lang, Copy> = {
       ATTACK: "ATAQUE",
     },
     ersDeploy: "ERS",
+    speedLabel: "Velocidade",
+    speedUnit: "km/h",
     ersLabels: {
       HARVEST: "RECARGA",
       BALANCED: "AUTO",
@@ -262,6 +266,8 @@ export const COPY: Record<Lang, Copy> = {
       ATTACK: "ATTACK",
     },
     ersDeploy: "ERS",
+    speedLabel: "Speed",
+    speedUnit: "km/h",
     ersLabels: {
       HARVEST: "HARVEST",
       BALANCED: "BALANCED",

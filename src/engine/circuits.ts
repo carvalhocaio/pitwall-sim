@@ -161,6 +161,7 @@ export interface SampledTrack {
 }
 
 const trackCache = new Map<CircuitId, SampledTrack>();
+const curvatureCache = new Map<CircuitId, Float32Array>();
 
 /**
  * Builds an arc-length parameterized closed loop from real GPS vertices,
@@ -244,4 +245,61 @@ export function isInDrsZone(circuit: CircuitDef, progress: number): boolean {
     }
     return p >= z.startProgress || p <= z.endProgress;
   });
+}
+
+const CURVATURE_SAMPLES = 240;
+
+function getCurvatureTable(circuitId: CircuitId): Float32Array {
+  const cached = curvatureCache.get(circuitId);
+  if (cached) return cached;
+
+  const raw = new Float32Array(CURVATURE_SAMPLES);
+  const delta = 0.012;
+  for (let i = 0; i < CURVATURE_SAMPLES; i++) {
+    const p = i / CURVATURE_SAMPLES;
+    const prev = pointAtProgress(circuitId, p - delta);
+    const curr = pointAtProgress(circuitId, p);
+    const next = pointAtProgress(circuitId, p + delta);
+    const v1x = curr.x - prev.x;
+    const v1y = curr.y - prev.y;
+    const v2x = next.x - curr.x;
+    const v2y = next.y - curr.y;
+    const len1 = Math.hypot(v1x, v1y);
+    const len2 = Math.hypot(v2x, v2y);
+    if (len1 < 1e-6 || len2 < 1e-6) {
+      raw[i] = 0;
+      continue;
+    }
+    const cosTheta = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)));
+    const angle = Math.acos(cosTheta);
+    raw[i] = Math.min(1, angle / (Math.PI * 0.42));
+  }
+
+  // Blend slight braking lookahead + smoothing so speed ramps cleanly into corners
+  const table = new Float32Array(CURVATURE_SAMPLES);
+  for (let i = 0; i < CURVATURE_SAMPLES; i++) {
+    const cPrev = raw[(i - 1 + CURVATURE_SAMPLES) % CURVATURE_SAMPLES];
+    const cHere = raw[i];
+    const cNext1 = raw[(i + 1) % CURVATURE_SAMPLES];
+    const cNext2 = raw[(i + 2) % CURVATURE_SAMPLES];
+    const cNext4 = raw[(i + 4) % CURVATURE_SAMPLES];
+    const smoothed = (cPrev + cHere * 2 + cNext1) / 4;
+    table[i] = Math.min(1, Math.max(smoothed, cNext2 * 0.78, cNext4 * 0.48));
+  }
+
+  curvatureCache.set(circuitId, table);
+  return table;
+}
+
+/**
+ * Returns normalized corner severity in [0, 1] (0 = straight, 1 = tight hairpin).
+ */
+export function trackCurvatureAtProgress(circuitId: CircuitId, rawProgress: number): number {
+  const table = getCurvatureTable(circuitId);
+  const p = ((rawProgress % 1) + 1) % 1;
+  const scaled = p * CURVATURE_SAMPLES;
+  const i0 = Math.floor(scaled) % CURVATURE_SAMPLES;
+  const i1 = (i0 + 1) % CURVATURE_SAMPLES;
+  const frac = scaled - Math.floor(scaled);
+  return table[i0] + (table[i1] - table[i0]) * frac;
 }

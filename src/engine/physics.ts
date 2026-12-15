@@ -1,4 +1,4 @@
-import { CIRCUITS, isInDrsZone } from "./circuits";
+import { CIRCUITS, isInDrsZone, trackCurvatureAtProgress } from "./circuits";
 import { DEFAULT_TEAM, RIVAL_GRID } from "./roster";
 import type {
   CarState,
@@ -164,6 +164,82 @@ export function computeWeatherPenalty(
   return { pacePenaltySec: 0, wearMult: 1 };
 }
 
+const CIRCUIT_TOP_SPEED_KMH: Record<CircuitId, number> = {
+  interlagos: 326,
+  bahrain: 328,
+  silverstone: 325,
+  suzuka: 318,
+  monza: 342,
+  redbullring: 324,
+  monaco: 288,
+};
+
+function computeTargetSpeedKmh(
+  car: CarState,
+  circuit: CircuitDef,
+  state: RaceState,
+  isHeldBehind: boolean,
+  aheadSpeedKmh: number | null,
+): number {
+  if (car.inPit) {
+    return circuit.id === "monaco" ? 60 : 80;
+  }
+  if (car.finished) {
+    return 125;
+  }
+
+  const curvature = trackCurvatureAtProgress(circuit.id, car.lapProgress);
+  const topStraight = CIRCUIT_TOP_SPEED_KMH[circuit.id];
+  const minCorner = circuit.id === "monaco" ? 68 : 84;
+  const baseSpeed =
+    minCorner + (topStraight - minCorner) * Math.pow(1 - curvature, 1.3);
+
+  const drsBonus = car.drsActive ? 16 * (1 - curvature * 0.65) : 0;
+  const ersBonus =
+    car.ersMode === "OVERTAKE" && car.ersPct > 2
+      ? 9
+      : car.ersMode === "HARVEST"
+        ? -5
+        : 0;
+  const paceBonus =
+    car.paceMode === "ATTACK"
+      ? 6
+      : car.paceMode === "PUSH"
+        ? 3
+        : car.paceMode === "CONSERVE"
+          ? -6
+          : 0;
+
+  const weatherSpec = computeWeatherPenalty(car.compound, state.weather.trackWetness);
+  const weatherPenalty =
+    state.weather.trackWetness * 22 + Math.min(18, weatherSpec.pacePenaltySec * 1.4);
+  const wearPenalty = Math.max(0, 50 - car.tireWearPct) * 0.16;
+  const skillBonus = -car.skill * 6;
+
+  let target = Math.max(
+    64,
+    baseSpeed + drsBonus + ersBonus + paceBonus + skillBonus - weatherPenalty - wearPenalty,
+  );
+
+  if (state.flag === "SC") {
+    target = Math.min(target, 165);
+  } else if (state.flag === "VSC") {
+    target = Math.min(target * 0.72, 225);
+  }
+
+  if (isHeldBehind && aheadSpeedKmh !== null && aheadSpeedKmh > 0) {
+    target = Math.min(target, Math.max(68, aheadSpeedKmh - 2));
+  }
+
+  return target;
+}
+
+function updateCarSpeed(car: CarState, targetKmh: number, dtSec: number): void {
+  const rate = targetKmh < car.speedKmh ? 3.2 : 2.1;
+  const alpha = 1 - Math.exp(-dtSec * rate);
+  car.speedKmh = Math.max(0, car.speedKmh + (targetKmh - car.speedKmh) * alpha);
+}
+
 /**
  * Computes effective lap time (seconds) for a car given tire wear, fuel, ERS, DRS, and weather.
  */
@@ -299,6 +375,7 @@ function createInitialCars(
     gridPosition: 7,
     overtakeCooldownSec: 0,
     aiAggression: 0.5,
+    speedKmh: 0,
   };
 
   const player2: CarState = {
@@ -368,6 +445,7 @@ function createInitialCars(
       gridPosition: gridPos,
       overtakeCooldownSec: 0,
       aiAggression: 0.35 + nextRand(rng) * 0.5,
+      speedKmh: 0,
     });
   }
 
@@ -679,7 +757,10 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
 
   for (let idx = 0; idx < state.cars.length; idx++) {
     const car = state.cars[idx];
-    if (car.finished) continue;
+    if (car.finished) {
+      updateCarSpeed(car, 125, dtSec);
+      continue;
+    }
 
     if (car.overtakeCooldownSec > 0) {
       car.overtakeCooldownSec = Math.max(0, car.overtakeCooldownSec - dtSec);
@@ -753,6 +834,11 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
           });
         }
       }
+      updateCarSpeed(
+        car,
+        computeTargetSpeedKmh(car, circuit, state, false, null),
+        dtSec,
+      );
       continue;
     }
 
@@ -790,6 +876,11 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
         state.flag,
         doubleStackPenalty,
       );
+      updateCarSpeed(
+        car,
+        computeTargetSpeedKmh(car, circuit, state, false, null),
+        dtSec,
+      );
       continue;
     }
 
@@ -826,6 +917,8 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
     }
 
     // Overtaking / dirty-air hold logic when closing onto car ahead
+    let isHeldBehind = false;
+    let aheadSpeedKmh: number | null = null;
     if (state.flag === "GREEN" && idx > 0) {
       const ahead = state.cars[idx - 1];
       if (!ahead.inPit && !ahead.finished) {
@@ -860,6 +953,8 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
             }
           } else {
             // Stuck behind rival's gearbox
+            isHeldBehind = true;
+            aheadSpeedKmh = ahead.speedKmh;
             lapDelta = Math.max(0, minFollowDist - car.totalDistance);
           }
         }
@@ -869,6 +964,12 @@ export function stepRace(prevState: RaceState, dtSec: number): RaceState {
     const prevProgress = car.lapProgress;
     car.lapProgress += lapDelta;
     car.totalDistance += lapDelta;
+
+    updateCarSpeed(
+      car,
+      computeTargetSpeedKmh(car, circuit, state, isHeldBehind, aheadSpeedKmh),
+      dtSec,
+    );
 
     // Tire wear & ERS update proportional to lapDelta
     const weatherSpec = computeWeatherPenalty(car.compound, state.weather.trackWetness);
